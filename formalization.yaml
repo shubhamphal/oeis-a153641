@@ -1,0 +1,274 @@
+version: "v0.4"
+
+project:
+  name: "oeis-a153641"
+  description: >-
+    Lean 4 / Mathlib formalization of the companion paper
+    paper/oeis_a153641.tex resolving the two-part conjecture posed by Peter
+    Bala (October 3, 2016) in OEIS entry A153641 (authored by Peter Luschny,
+    December 29, 2008) on the Swiss-Knife polynomials
+    W_n(X) = sum_{k=0}^n C(n, k) E_k X^(n - k), and establishing their global
+    meromorphic Borel resummation, combinatorial continued J-fraction, and
+    arithmetic theory. Proves coefficientwise (t)-adic stabilization of Bala's
+    two-variable rational series with weights
+    d_n = 2^(-(n - 1) / 2) cos((n + 1) pi / 4) to sum_{m >= 0} W_m(X) t^m in
+    (R[X])[[t]], Bala's explicit double-sum formula for W_n(x), and the
+    companion Stirling second-kind and corrected Chen-Luschny expansions;
+    proves universal divergence of sum W_m(x) t^m vs global absolute
+    convergence of Bala's series F(x, t) outside (k + x) t = 1, the alternating
+    partial-fraction limit, exact half-pole cancellation at t = 1 / (x + 2 r)
+    and simple-pole residues at t = 1 / (x + 2 r + 1), the Laplace-Borel and
+    Stieltjes integral identities for t < 0, all-order two-variable Poincare
+    asymptotics with strict alternating optimal truncation at x = 0, and the
+    exact Stokes discontinuity -pi / (t cos((pi / 2) (1 / t - x))) for t > 0;
+    and proves formal moment orthogonality, Bala's 2012 continued J-fraction
+    with sharp defect (-1)^(K + 1) ((K + 1)!)^2, the x-independent
+    superfactorial Hankel determinant, unified Bernoulli/Euler/Genocchi/chi_4
+    evaluations, Kummer and Sylvester-Stern congruences for E_{2m}, and
+    Luschny's 2009 odd von Mangoldt GCD law for W_n(X) - X^n (OEIS A155457).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "math.CA", "math.CO"]
+  msc2020: ["11B68", "33B15", "40G10", "05A15", "11A07", "30B40"]
+
+sources:
+  - title: "Peter Bala's Two-Variable Generating Function, Global Meromorphic Borel Resummation, and Arithmetic of the Swiss-Knife Polynomials"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/oeis_a153641.tex"
+    relationship: "other"
+    note: "Complete proof of Peter Bala's October 3, 2016 two-part formal o.g.f. and double-sum conjecture on OEIS A153641, global meromorphic Borel resummation with exact half-pole cancellation, all-order two-variable Poincare asymptotics, and closed-form Stokes jump, Bala's 2012 continued J-fraction with sharp defect and superfactorial Hankel determinants, unified Bernoulli/chi_4 evaluations, Kummer and Sylvester-Stern congruences, and Luschny's 2009 odd von Mangoldt decapitated GCD theorem, formalized in Lean 4 with companion AMS paper (paper/oeis_a153641.tex, paper/oeis_a153641.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Nonzero coefficients of the Swiss-Knife polynomials for the computation of Euler, tangent, and Bernoulli numbers (triangle read by rows)."
+    authors:
+      - "Peter Luschny"
+      - "Peter Bala"
+    id: "https://oeis.org/A153641"
+    type: "other"
+    location: "The On-Line Encyclopedia of Integer Sequences, entry A153641, https://oeis.org/A153641 (December 29, 2008; conjecture by Peter Bala, October 3, 2016)"
+    relationship: "background"
+    note: "Defines the Swiss-Knife polynomial coefficient triangle (Peter Luschny, December 29, 2008), records the decapitated coefficient GCD observation (December 16, 2009) and continued J-fraction (Peter Bala, March 11, 2012), and poses Bala's October 3, 2016 conjectural two-variable ordinary generating function and double-sum formula for W_n(x)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Algorithms for Bernoulli numbers and Euler numbers"
+    authors:
+      - "Kwang-Wu Chen"
+    id: "https://cs.uwaterloo.ca/journals/JIS/VOL4/CHEN/AlgBE2.html"
+    type: "paper"
+    location: "J. Integer Seq. 4 (2001), Art. 01.1.6"
+    relationship: "background"
+    note: "Proves a rational-weight finite-difference expansion for Euler and tangent numbers whose initial sequence a_{0, k} relates to Bala's trigonometric weight d_k by backward differencing (d_0 = a_{0, 0} = 1, d_{k+1} = a_{0, k+1} - a_{0, k})."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Ein Summierungsverfahren fur die Riemannsche Zeta-Reihe"
+    authors:
+      - "Helmut Hasse"
+    id: "https://doi.org/10.1007/BF01194645"
+    type: "paper"
+    location: "Math. Z. 32 (1930), no. 1, 458-464"
+    relationship: "background"
+    note: "Classical reference on globally convergent binomial-difference resummations of zeta and L-type series."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Combinatorial aspects of continued fractions"
+    authors:
+      - "Philippe Flajolet"
+    id: "https://doi.org/10.1016/0012-365X(80)90050-3"
+    type: "paper"
+    location: "Discrete Math. 32 (1980), no. 2, 125-161"
+    relationship: "background"
+    note: "Foundational reference on formal continued J-fractions, orthogonal polynomials, and Hankel determinants for Euler secant numbers."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete proofs of all 20 exported theorems across 20 tactic-free public
+    definitions in namespace OeisA153641: Appell polynomial identities, OEIS
+    A153641 triangle recovery, and exponential generating function; exact
+    mod-4 dyadic rationality, Chen backward-difference relation, recurrence,
+    rational o.g.f., and analytic sech identity of Bala's weights; Bala's
+    explicit double-sum formula, Stirling second-kind expansion, and corrected
+    Chen-Luschny formula; Euler-Pochhammer identity, (t)-adic valuation, and
+    coefficientwise formal o.g.f. stabilization in (R[X])[[t]]; global
+    geometric convergence, conditional partial-fraction limit, shift equation,
+    exact half-pole cancellation with removable even limits and odd simple-pole
+    residues, Laplace-Borel identity for t < 0, exact Stokes jump for t > 0,
+    Dirichlet beta moments, universal o.g.f. divergence, Stieltjes transform,
+    strict optimal-truncation bounds, and all-order two-variable Poincare
+    asymptotics; formal orthogonal polynomials, Bala's 2012 J-fraction with
+    sharp defect, and x-independent superfactorial Hankel determinants; unified
+    Bernoulli/Euler/Genocchi/chi_4 evaluations, Kummer and Sylvester-Stern
+    congruences, and Luschny's odd von Mangoldt decapitated GCD theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+      scope: >-
+        Proofs of Bala's two-part formal o.g.f. and double-sum conjecture,
+        global meromorphic Borel resummation, half-pole cancellation, Poincare
+        asymptotics, Stokes discontinuity, continued J-fraction and Hankel
+        determinant identities, Kummer/Sylvester-Stern congruences, von
+        Mangoldt decapitated GCD theorem, Lean 4 formalization in
+        OeisA153641.lean, and companion exposition paper/oeis_a153641.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified all 20 public definitions and 20 exported theorem statements
+    against OEIS A153641 and OEIS A155457, independently verified all numerical
+    and arithmetic entries in Tables 1-3 (including Borel resummations,
+    removable even-node limits, Stokes jumps, and 50-digit Poincare truncation
+    remainders) in Python, checked zero-sorry and standard-axiom-only
+    compilation under mathlibStandardSet linters, verified Challenge.lean
+    against Solution.lean with comparator, and checked alignment with
+    paper/oeis_a153641.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "OeisA153641.lean"
+    description: >-
+      Self-contained definitions and proofs resolving Peter Bala's two-part
+      conjecture on OEIS A153641 together with the global meromorphic Borel
+      resummation, Stokes discontinuity, continued J-fraction, Hankel
+      determinants, and arithmetic of the Swiss-Knife polynomials.
+  - path: "Challenge.lean"
+    description: >-
+      Statement-only challenge module containing all 20 tactic-free public
+      definitions and 20 exported theorem signatures for comparator
+      verification.
+  - path: "Solution.lean"
+    description: >-
+      Solution module importing OeisA153641 for kernel-level verification
+      against Challenge.lean via comparator.
+
+alignment:
+  definitions: "matched"
+  statements:
+    - source: "Proposition 2.1 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.swissKnifeIntPoly_basic_and_egf"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Integrality, OEIS A153641 triangle coefficients and vanishing alternate coefficients, parity, Appell derivative, difference identity W_n(x + 1) + W_n(x - 1) = 2 x^n, and exponential generating function identity."
+    - source: "Theorem 1.2(1), Proposition 2.2 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaWeight_eq_rat_and_recurrence"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Mod-4 dyadic rationality of balaWeight, vanishing criterion n % 4 = 1, backward-difference relation to chenWeight, three-term recurrence, geometric bound, and rational o.g.f. on |u| < sqrt 2."
+    - source: "Theorem 1.2(1), Proposition 2.2 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaWeight_sech_identity"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Convergent series sum d_n (1 - s)^n = 2 s / (1 + s^2) on |1 - s| < sqrt 2 and sum d_k (1 - exp t)^k = (cosh t)^(-1) on |1 - exp t| < sqrt 2."
+    - source: "Theorem 1.2(3), eq. (1.5) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.swissKnife_bala_double_sum"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Resolution of Bala's double-sum conjecture (OEIS A153641, Part 2) both pointwise on R and in R[X]."
+    - source: "Theorem 1.2(3) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.swissKnife_stirling_and_chen_luschny"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Stirling second-kind expansions of E_n and W_n(x) and corrected Chen-Luschny finite-difference expansion."
+    - source: "Theorem 1.2(2) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaInnerOgf_pochhammer_and_valuation"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Euler-Pochhammer product identity in (R[X])[[t]] and (t)-adic valuation order t^n with leading coefficient (-1)^n n!."
+    - source: "Theorem 1.2(2), eq. (1.4) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.swissKnife_bala_formal_ogf"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Resolution of Bala's two-variable ordinary generating function conjecture (OEIS A153641, Part 1): coefficientwise equality for m <= N and (t)^(N + 1) remainder in (R[X])[[t]]."
+    - source: "Theorem 1.1(1), Theorem 3.1 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaAnalytic_summable"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Pochhammer collapse of each inner finite-difference sum and global absolute convergence of Bala's series whenever t != 0 and 1 - (k + x) t != 0 for all k."
+    - source: "Theorem 1.1(2), Theorem 3.1 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaResummation_partial_fractions"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Conditional alternating partial-fraction expansion of F(x, t), shift equation F(x, t) + F(x + 2, t) = 2 / (1 - (x + 1) t), and Mellin integral for x - 1 / t > 0."
+    - source: "Theorem 1.1(3), Theorem 3.3 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaResummation_half_pole_cancellation"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Half-pole cancellation: removable singularities at t = 1 / (x + 2 r) with closed-form truncated-Leibniz limits and simple poles at t = 1 / (x + 2 r + 1) with residue -2 (-1)^r / (x + 2 r + 1)."
+    - source: "Theorem 1.1(4), Theorem 3.4 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaResummation_laplace_borel"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Exact Laplace-Borel representation F(x, t) = int_0^inf exp(-u) exp(x t u) / cosh(t u) du for t < 0, x > 1 / t - 1, and 1 - x t != 0."
+    - source: "Theorem 1.1(5), Theorem 3.4 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaResummation_stokes_jump"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Exact Stokes discontinuity F(x, t) - int_0^inf exp(-u) exp(x t u) / cosh(t u) du = -pi / (t cos((pi / 2) (1 / t - x))) for t > 0, x < 1 / t + 1, and 1 - (k + x) t != 0."
+    - source: "Theorem 1.1(6), Theorem 3.5 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.eulerSecant_dirichlet_beta_and_ogf_divergence"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Hyperbolic moment integral, Dirichlet beta expansion, and factorial lower bound for (-1)^m E_{2m}, plus divergence of sum W_m(x) t^m for all x in R and t != 0."
+    - source: "Theorem 1.1(6), Theorem 3.5 (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.balaResummation_poincare_asymptotic"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Stieltjes transform of F(0, t) for t < 0, strict alternating optimal-truncation sandwich at x = 0, and all-order two-variable Poincare expansion as t -> 0^-."
+    - source: "Theorem 1.3(1) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.swissKnifeOrthPoly_orthogonality"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Monicity, degree m, and formal orthogonality L_x(Q_m Q_k) = (-1)^m (m!)^2 delta_{m, k} over Q."
+    - source: "Theorem 1.3(2) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.swissKnife_bala_jfraction"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Bala's March 11, 2012 continued J-fraction agreement through z^(2K + 2) and exact x-independent defect (-1)^(K + 1) ((K + 1)!)^2 at z^(2K + 3)."
+    - source: "Theorem 1.3(3) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.swissKnifeHankel_det"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Superfactorial Hankel determinant det(W_{i+j}(x))_{0 <= i, j <= m} = (-1)^(m (m + 1) / 2) prod_{k=0}^{m-1} ((k + 1)!)^2 for all x in Q and m >= 0."
+    - source: "Theorem 1.4(1) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.swissKnife_bernoulli_and_special_values"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Unified Swiss-Knife Bernoulli-polynomial formula and evaluations at x = 0, 1, -1, and 4 N (secant, Bernoulli/tangent, Genocchi, and chi_4 power sums)."
+    - source: "Theorem 1.4(2) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.eulerSecant_odd_and_kummer_congruence"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Oddness of E_{2m}, Kummer mod-p congruence for 2 m_1 = 2 m_2 (mod p - 1), and Sylvester-Stern congruence for E_{p - 1} mod p."
+    - source: "Theorem 1.4(3) (paper/oeis_a153641.tex)"
+      lean: "OeisA153641.decapitatedSwissKnifeGcd_eq_oddVonMangoldt"
+      module: "OeisA153641"
+      status: "proved"
+      note: "Luschny's December 16, 2009 decapitated Swiss-Knife GCD law gcd_{0 <= j < n} |[X^j] W_n(X)| = exp(Lambda_odd(n)) (OEIS A155457) for all n >= 2."

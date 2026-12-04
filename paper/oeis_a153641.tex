@@ -1,0 +1,1385 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\repart}{\mathrm{Re}}
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Bala's Generating Function and the Swiss-Knife Polynomials]{Peter Bala's Two-Variable Generating Function,\\Global Meromorphic Borel Resummation, and\\Arithmetic of the Swiss-Knife Polynomials}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11B68, 33B15, 40G10; Secondary 05A15, 11A07, 30B40.}
+\keywords{Swiss-Knife polynomials, Euler secant numbers, Borel resummation, Stokes phenomenon, Poincare asymptotic expansion, continued J-fraction, Hankel determinants, Kummer congruences, von Mangoldt function.}
+
+\begin{document}
+
+\begin{abstract}
+Let $W_n(x) = \sum_{k=0}^n \binom{n}{k} E_k x^{n-k}$ denote the Swiss-Knife
+polynomials, defined by the exponential generating function
+$e^{xt}(\cosh t)^{-1} = \sum_{n=0}^\infty W_n(x) t^n / n!$ (where $E_k$ are the
+Euler secant numbers), whose nonzero coefficients form entry A153641 in the
+On-Line Encyclopedia of Integer Sequences. We prove a two-part conjecture posed
+by Peter Bala in A153641 on October~3, 2016: setting
+$d_n = 2^{-(n-1)/2} \cos((n+1)\pi/4)$, the partial sums of the two-variable
+rational series
+$\sum_{n=0}^\infty d_n \sum_{k=0}^n (-1)^k \binom{n}{k}(1 - (k+X)t)^{-1}$
+stabilize coefficientwise in $(\R[X])[[t]]$ to the formal ordinary generating
+function $\sum_{m=0}^\infty W_m(X) t^m$ with $t$-adic truncation order
+$t^{N+1}$, and
+$W_n(x) = \sum_{k=0}^n d_k \sum_{j=0}^k (-1)^j \binom{k}{j}(j+x)^n$ for all
+$n \ge 0$ and $x \in \R$. Whereas $\sum_{m=0}^\infty W_m(x) t^m$ has zero
+radius of convergence for every $x \in \R$, for every $t \neq 0$ and every
+$x \in \R$ avoiding $1/t - \Z_{\ge 0}$ the outer series converges absolutely to
+a global meromorphic resummation
+$F(x,t) = 2 \lim_{R \to \infty} \sum_{r=0}^{R-1} (-1)^r (1 - (x+2r+1)t)^{-1}$
+satisfying $F(x,t) + F(x+2,t) = 2(1 - (x+1)t)^{-1}$. Half of the apparent poles
+cancel: each even node $t = 1/(x+2r) \neq 0$ is a removable singularity with
+limit $-(x+2r)(-1)^r (\pi/2 + 2\sum_{m=0}^{r-1} (-1)^m/(2m+1))$, while each odd
+node $t = 1/(x+2r+1) \neq 0$ is a simple pole of residue
+$-2(-1)^r/(x+2r+1)$. For $t < 0$ with $x > 1/t - 1$ and $xt \neq 1$, $F(x,t)$
+equals the Laplace--Borel integral
+$\int_0^\infty e^{-u} e^{xtu}(\cosh(tu))^{-1}\,du$, admits the all-order
+Poincar\'{e} asymptotic expansion $\sum_{m=0}^\infty W_m(x) t^m$ as $t \to 0^-$
+for every $x \in \R$ with strict alternating optimal truncation at $x = 0$, and
+exhibits across $t = 0$ the exact Stokes discontinuity
+$F(x,t) - \int_0^\infty e^{-u} e^{xtu}(\cosh(tu))^{-1}\,du = -\pi/(t\cos((\pi/2)(1/t - x)))$
+for $t > 0$, $x < 1/t + 1$, and $(k+x)t \neq 1$ ($k \ge 0$). We further prove
+formal orthogonality, the continued J-fraction of
+$z\sum_{r=0}^\infty W_r(x) z^r$ with $x$-independent leading defect
+$(-1)^{K+1}((K+1)!)^2$, the superfactorial Hankel determinant
+$\det(W_{i+j}(x))_{0 \le i,j \le m} = (-1)^{m(m+1)/2}\prod_{k=0}^{m-1}((k+1)!)^2$,
+the unified Bernoulli, Euler, Genocchi, and mod-$4$ Dirichlet character
+identities, the Kummer and Sylvester--Stern congruences for $E_{2m}$, and the
+odd-prime von Mangoldt law for the greatest common divisor of the coefficients
+of $W_n(X) - X^n$. All results are formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The Swiss-Knife polynomials and Bala's conjecture}\label{subsec:bg}
+
+Define the \emph{Euler secant numbers} $E_n \in \Z$ ($n \ge 0$) recursively by
+$E_0 = 1$, $E_n = 0$ for odd $n$, and
+\[
+  E_n = -\sum_{k=0}^{n-1} \binom{n}{k} E_k \qquad (n \ge 2 \text{ even}),
+\]
+with initial values $E_0 = 1$, $E_2 = -1$, $E_4 = 5$, $E_6 = -61$,
+$E_8 = 1385$, $E_{10} = -50521$ and exponential generating function
+$(\cosh t)^{-1} = \sum_{n=0}^\infty E_n t^n / n!$ for $|t| < \pi/2$
+\cite{bagula2006}. On December~29, 2008, Peter Luschny introduced entry A153641
+in the On-Line Encyclopedia of Integer Sequences~\cite{luschny2008}, recording
+the nonzero coefficients of the monic Appell polynomials
+\begin{equation}\label{eq:Wn}
+  W_n(X) = \sum_{k=0}^n \binom{n}{k} E_k X^{n-k} \in \Z[X]
+  \qquad (n \ge 0),
+\end{equation}
+called the \emph{Swiss-Knife polynomials} and characterized by the two-variable
+exponential generating function
+\begin{equation}\label{eq:egf}
+  \frac{e^{xt}}{\cosh t}
+  = \sum_{n=0}^\infty W_n(x)\,\frac{t^n}{n!}
+  \qquad (|t| < \pi/2).
+\end{equation}
+Since $E_k = 0$ for odd $k$, each $W_n(X)$ has pure parity $(-1)^n$: its
+coefficient $[X^{n-(2k+1)}] W_n(X)$ vanishes for $2k + 1 \le n$, while its
+remaining coefficients
+\[
+  T(n,k) = [X^{n-2k}] W_n(X) = \binom{n}{2k} E_{2k}
+  \qquad (0 \le 2k \le n)
+\]
+are all nonzero (as every $E_{2k}$ is odd) and form row $n$ of
+A153641~\cite{luschny2008}:
+\[
+  W_0(X) = 1,\quad W_1(X) = X,\quad W_2(X) = X^2 - 1,\quad
+  W_3(X) = X^3 - 3X,\quad W_4(X) = X^4 - 6X^2 + 5.
+\]
+Evaluating $W_n(x)$ at $x = 0$, $x = 1$, $x = -1$, and $x = 4N$ simultaneously
+recovers the Euler secant numbers, the tangent and Bernoulli numbers, the
+signed Genocchi numbers, and the alternating odd-power sums weighted by the
+primitive Dirichlet character modulo~$4$.
+
+On October~3, 2016, Peter Bala recorded the following two-part conjecture in
+the formula section of A153641~\cite{luschny2008} (checked computationally up
+to $O(t^{13})$): setting
+\begin{equation}\label{eq:dn}
+  d_n = \frac{1}{2^{(n-1)/2}} \cos\left(\frac{(n+1)\pi}{4}\right)
+  \qquad (n \ge 0),
+\end{equation}
+one has the conjectural two-variable ordinary generating function
+\begin{equation}\label{eq:balaogf}
+  \sum_{n=0}^\infty d_n \sum_{k=0}^n \frac{(-1)^k \binom{n}{k}}{1 - (k+x)t}
+  = \sum_{m=0}^\infty W_m(x) t^m
+  = 1 + xt + (x^2 - 1)t^2 + (x^3 - 3x)t^3 + \dots,
+\end{equation}
+and the explicit double-sum formula
+\begin{equation}\label{eq:baladbl}
+  W_n(x)
+  = \sum_{k=0}^n \frac{1}{2^{(k-1)/2}} \cos\left(\frac{(k+1)\pi}{4}\right)
+      \sum_{j=0}^k (-1)^j \binom{k}{j} (j+x)^n
+  \qquad (n \ge 0).
+\end{equation}
+
+In addition to establishing~\eqref{eq:balaogf} in $(\R[X])[[t]]$
+and~\eqref{eq:baladbl} for all $(n,x) \in \Z_{\ge 0} \times \R$, we analyze the
+analytic meaning of~\eqref{eq:balaogf}. Because
+$|E_{2m}| > (2m)!(2/\pi)^{2m+1}$, the right-hand side
+$\sum_{m=0}^\infty W_m(x) t^m$ diverges for every $x \in \R$ and every
+$t \neq 0$. By contrast, the $n$-th inner finite-difference sum on the
+left-hand side collapses to the Pochhammer quotient
+$n!(-t)^n / \prod_{k=0}^n (1 - (k+x)t)$, which grows only algebraically as
+$O_{x,t}(n^{1/t - x - 1})$, while $|d_n| \le 2^{(1-n)/2}$ decays exponentially
+at rate $2^{-1/2} < 1$. Thus the left-hand side of~\eqref{eq:balaogf} defines a
+globally convergent Hasse-type rational resummation on $\R^2$ away from $t = 0$
+and the lattice $(k+x)t = 1$ ($k \ge 0$). It continues the Laplace--Borel sum
+of $\sum_{m=0}^\infty W_m(x) t^m$ meromorphically from $t < 0$ across the
+essential singularity at $t = 0$ onto $t > 0$, cancels every second rational
+pole, and displays an explicit oscillatory Stokes discontinuity for $t > 0$.
+
+\subsection{Statement of main results}\label{subsec:main}
+
+Our first theorem establishes the global analytic theory of Bala's rational
+series: absolute convergence, partial-fraction reduction, shift equation,
+half-pole cancellation with explicit removable limits and simple-pole residues,
+Laplace--Borel and Stieltjes integral formulas, all-order two-variable
+Poincar\'{e} asymptotics with strict optimal truncation, and the exact Stokes
+jump across $t = 0$.
+
+\begin{theorem}[Global meromorphic Borel resummation, half-pole cancellation, Poincar\'{e} asymptotics, and Stokes jump]\label{thm:borel}
+For $x, t \in \R$ and $n \ge 0$, set
+\[
+  \mathcal{T}_n(x,t) = d_n \sum_{k=0}^n \frac{(-1)^k \binom{n}{k}}{1 - (k+x)t},
+  \qquad
+  F(x,t) = \sum_{n=0}^\infty \mathcal{T}_n(x,t),
+\]
+with $d_n$ as in~\eqref{eq:dn}.
+\begin{enumerate}
+\item[\textup{(1)}] \emph{Pochhammer collapse and global absolute convergence.}
+For every $n \ge 0$ and $(x,t) \in \R^2$ with $(k+x)t \neq 1$ for
+$0 \le k \le n$,
+\[
+  \sum_{k=0}^n \frac{(-1)^k \binom{n}{k}}{1 - (k+x)t}
+  = \frac{n! (-t)^n}{\prod_{k=0}^n (1 - (k+x)t)}.
+\]
+Consequently, for every $t \in \R \setminus \{0\}$ and $x \in \R$ with
+$(k+x)t \neq 1$ for all $k \ge 0$, one has
+$\sum_{n=0}^\infty |\mathcal{T}_n(x,t)| < \infty$.
+\item[\textup{(2)}] \emph{Partial-fraction expansion, shift equation, and
+Mellin integral.} Under the hypotheses of~\textup{(1)},
+\[
+  F(x,t) = 2 \lim_{R \to \infty} \sum_{r=0}^{R-1} \frac{(-1)^r}{1 - (x + 2r + 1)t},
+  \qquad
+  F(x,t) + F(x+2,t) = \frac{2}{1 - (x+1)t}.
+\]
+If moreover $x - 1/t > 0$, then
+\[
+  F(x,t) = -\frac{2}{t} \int_0^1 \frac{s^{x - 1/t}}{1 + s^2}\,ds.
+\]
+\item[\textup{(3)}] \emph{Half-pole cancellation, removable limits, and
+simple-pole residues.} Fix $x \in \R$ and $r \ge 0$. Although each term
+$\mathcal{T}_n(x,t)$ with $n \ge 2r$ and $n \not\equiv 1 \pmod 4$ has a pole at
+$t_{2r} = 1/(x + 2r)$ when $x + 2r \neq 0$, the map $t \mapsto F(x,t)$ has a
+removable singularity at $t_{2r}$ with finite limit
+\[
+  \lim_{\substack{t \to t_{2r} \\ t \neq t_{2r}}} F(x,t)
+  = -(x + 2r)(-1)^r
+    \left(\frac{\pi}{2} + 2 \sum_{m=0}^{r-1} \frac{(-1)^m}{2m + 1}\right).
+\]
+Whenever $x + 2r + 1 \neq 0$, the point $t_{2r+1} = 1/(x + 2r + 1)$ is a simple
+pole of $t \mapsto F(x,t)$: as $t \to t_{2r+1}$ with $t \neq t_{2r+1}$,
+$|F(x,t)| \to +\infty$ and
+\[
+  \lim_{\substack{t \to t_{2r+1} \\ t \neq t_{2r+1}}} (t - t_{2r+1}) F(x,t)
+  = -\frac{2(-1)^r}{x + 2r + 1}.
+\]
+\item[\textup{(4)}] \emph{Laplace--Borel integral for $t < 0$.} For every
+$t < 0$ and $x > 1/t - 1$ with $1 - xt \neq 0$ (in particular, for every
+$t < 0$ and $x \ge 0$), one has $(k+x)t \neq 1$ for all $k \ge 0$, the
+integrand below lies in $L^1(0,\infty)$, and
+\[
+  F(x,t) = \int_0^\infty \frac{e^{-u} e^{xtu}}{\cosh(tu)}\,du.
+\]
+\item[\textup{(5)}] \emph{Exact Stokes discontinuity for $t > 0$.} For every
+$t > 0$ and $x < 1/t + 1$ with $(k+x)t \neq 1$ for all $k \ge 0$, the
+Laplace--Borel integrand lies in $L^1(0,\infty)$,
+$\cos((\pi/2)(1/t - x)) \neq 0$, and
+\[
+  F(x,t) - \int_0^\infty \frac{e^{-u} e^{xtu}}{\cosh(tu)}\,du
+  = -\frac{\pi}{t \cos\bigl(\frac{\pi}{2}(\frac{1}{t} - x)\bigr)}.
+\]
+\item[\textup{(6)}] \emph{Zero radius of convergence, Stieltjes transform, and
+all-order Poincar\'{e} asymptotics.} For every $m \ge 0$,
+\[
+  (-1)^m E_{2m}
+  = \int_0^\infty \frac{w^{2m}}{\cosh(\pi w/2)}\,dw
+  = 2 (2m)! \left(\frac{2}{\pi}\right)^{2m+1}
+      \lim_{R \to \infty} \sum_{r=0}^{R-1} \frac{(-1)^r}{(2r+1)^{2m+1}}
+  > (2m)! \left(\frac{2}{\pi}\right)^{2m+1},
+\]
+and $\sum_{m=0}^\infty W_m(x) t^m$ diverges for all $x \in \R$ and
+$t \in \R \setminus \{0\}$. For every $t < 0$,
+\[
+  F(0,t) = \int_0^\infty \frac{dw}{(1 + t^2 w^2)\cosh(\pi w/2)},
+\]
+and for every $t < 0$ and $M \ge 0$, the remainder
+$R_{2M}(t) = F(0,t) - \sum_{m=0}^{2M-1} W_m(0) t^m$ obeys
+\[
+  0 < (-1)^M R_{2M}(t), \qquad |R_{2M}(t)| < |E_{2M}|\,|t|^{2M}.
+\]
+Finally, for every $x \in \R$ and every integer $N \ge 0$,
+\[
+  \lim_{t \to 0^-}
+    \frac{F(x,t) - \sum_{m=0}^{N-1} W_m(x) t^m}{t^N}
+  = W_N(x).
+\]
+\end{enumerate}
+\end{theorem}
+
+Our second theorem resolves both parts of Bala's October~3, 2016
+conjecture~\cite{luschny2008} and derives the companion Stirling second-kind
+and corrected Chen--Luschny representations.
+
+\begin{theorem}[Bala's formal o.g.f., double sum, and companion expansions]\label{thm:bala}
+Let $W_n(X)$ and $d_n$ be defined by~\eqref{eq:Wn} and~\eqref{eq:dn}.
+\begin{enumerate}
+\item[\textup{(1)}] \emph{Rationality, recurrence, and generating functions of
+$d_n$.} For every $n \ge 0$, $d_n \in \Z[1/2]$ equals $0$ if
+$n \equiv 1 \pmod 4$ and $(-1)^{\lfloor (n+2)/4 \rfloor} 2^{-\lfloor n/2 \rfloor}$
+otherwise. It satisfies $2 d_{n+2} - 2 d_{n+1} + d_n = 0$,
+$|d_n| \le \sqrt{2}(1/\sqrt{2})^n$,
+$\sum_{n=0}^\infty d_n u^n = 2(1-u)/(2 - 2u + u^2)$ for $|u| < \sqrt{2}$,
+$\sum_{n=0}^\infty d_n (1-s)^n = 2s/(1+s^2)$ for $|1-s| < \sqrt{2}$, and
+$\sum_{k=0}^\infty d_k (1 - e^t)^k = (\cosh t)^{-1}$ for $|1 - e^t| < \sqrt{2}$.
+\item[\textup{(2)}] \emph{Formal two-variable o.g.f.\ in $(\R[X])[[t]]$.} For
+each integer $n \ge 0$, define the series
+$\mathcal{G}_n(X;t) = \sum_{k=0}^n (-1)^k \binom{n}{k}(1 - (k+X)t)^{-1}$ in
+$(\R[X])[[t]]$. Then
+$\prod_{k=0}^n (1 - (k+X)t)\cdot \mathcal{G}_n(X;t) = (-1)^n n! t^n$,
+$[t^m]\mathcal{G}_n(X;t) = 0$ for all $m < n$, and
+$[t^n]\mathcal{G}_n(X;t) = (-1)^n n!$. Moreover, for all $0 \le m \le N$,
+\[
+  [t^m] \sum_{n=0}^N d_n \mathcal{G}_n(X;t) = W_m(X),
+  \qquad
+  \sum_{m=0}^\infty W_m(X) t^m - \sum_{n=0}^N d_n \mathcal{G}_n(X;t) \in (t)^{N+1}.
+\]
+\item[\textup{(3)}] \emph{Bala's double sum, Stirling formula, and corrected
+Chen--Luschny expansion.} For every $n \ge 0$, \eqref{eq:baladbl} holds in
+$\R[X]$ and pointwise for all $x \in \R$. With $S(n,k)$ denoting the Stirling
+numbers of the second kind,
+\[
+  E_n = \sum_{k=0}^n (-1)^k k!\,S(n,k) d_k,
+  \qquad
+  W_n(x) = \sum_{r=0}^n \binom{n}{r} x^{n-r} \sum_{k=0}^r (-1)^k k!\,S(r,k) d_k.
+\]
+Setting $c_k = 0$ if $4 \mid (k+1)$ and
+$c_k = (-1)^{\lfloor (k+1)/4 \rfloor} 2^{-\lfloor k/2 \rfloor} = (-1)^{\lfloor k/4 \rfloor} 2^{-\lfloor k/2 \rfloor}$
+otherwise, one has $d_0 = c_0$, $d_{k+1} = c_{k+1} - c_k$, and
+\[
+  W_n(x) = \sum_{k=0}^n c_k \sum_{v=0}^k (-1)^v \binom{k}{v} (x + v + 1)^n.
+\]
+\end{enumerate}
+\end{theorem}
+
+Our third theorem proves formal moment orthogonality over $\Q$, Bala's
+March~11, 2012 continued J-fraction~\cite{luschny2008} with sharp leading
+truncation error, and the $x$-independent superfactorial Hankel determinant
+evaluation.
+
+\begin{theorem}[Formal orthogonal polynomials, continued J-fraction, and superfactorial Hankel determinants]\label{thm:jfrac}
+Fix $x \in \Q$ and define the linear functional $\mathcal{L}_x : \Q[Y] \to \Q$
+by $\mathcal{L}_x(Y^i) = W_i(x)$.
+\begin{enumerate}
+\item[\textup{(1)}] \emph{Monic formal orthogonal polynomials.} The sequence
+$Q_0(x;Y) = 1$, $Q_1(x;Y) = Y - x$, and
+$Q_{m+2}(x;Y) = (Y - x) Q_{m+1}(x;Y) + (m+1)^2 Q_m(x;Y)$ is monic with
+$\deg Q_m = m$ and satisfies
+\[
+  \mathcal{L}_x\bigl(Q_m(x;Y) Q_k(x;Y)\bigr)
+  = \begin{cases}
+      (-1)^m (m!)^2, & m = k, \\
+      0, & m \neq k.
+    \end{cases}
+\]
+\item[\textup{(2)}] \emph{Continued J-fraction and sharp leading defect.}
+Define $T_0(x,s;z) = 0$ and
+$T_{j+1}(x,s;z) = s^2 z^2 (1 - xz + T_j(x,s+1;z))^{-1}$ in $\Q[[z]]$, and let
+$J_K(x;z) = z (1 - xz + T_K(x,1;z))^{-1}$ be the $K$-th convergent of
+\[
+  \frac{z}{1 - xz + \dfrac{1^2 z^2}{1 - xz + \dfrac{2^2 z^2}{1 - xz + \dfrac{3^2 z^2}{1 - xz + \dots}}}}.
+\]
+For every $K \ge 0$, $[z^0] J_K(x;z) = 0$, $[z^m] J_K(x;z) = W_{m-1}(x)$ for
+$1 \le m \le 2K + 2$, and
+\[
+  W_{2K+2}(x) - [z^{2K+3}] J_K(x;z) = (-1)^{K+1} \bigl((K+1)!\bigr)^2.
+\]
+\item[\textup{(3)}] \emph{Superfactorial Hankel determinants.} For every
+$x \in \Q$ and $m \ge 0$, the Hankel matrix
+$H_m(x) = (W_{i+j}(x))_{0 \le i,j \le m}$ satisfies
+\[
+  \det H_m(x) = (-1)^{m(m+1)/2} \prod_{k=0}^{m-1} \bigl((k+1)!\bigr)^2.
+\]
+\end{enumerate}
+\end{theorem}
+
+Our fourth theorem establishes the unified Swiss-Knife evaluations, the Kummer
+and Sylvester--Stern congruences for $E_{2m}$, and Peter Luschny's
+December~16, 2009 divisibility law~\cite{luschny2008,luschny2009} for the
+decapitated polynomials $W_n(X) - X^n$.
+
+\begin{theorem}[Swiss-Knife special values, Kummer and Sylvester--Stern congruences, and decapitated von Mangoldt GCD law]\label{thm:arith}
+Let $B_n(X) \in \Q[X]$ and $B_n = B_n(0) \in \Q$ denote the Bernoulli
+polynomials and Bernoulli numbers, and let
+$\chi_4 : \Z_{\ge 0} \to \{-1, 0, 1\}$ denote the primitive Dirichlet character
+modulo~$4$ ($\chi_4(2r) = 0$, $\chi_4(2r+1) = (-1)^r$).
+\begin{enumerate}
+\item[\textup{(1)}] \emph{Unified evaluations.} For all $n \ge 0$ and
+$x \in \Q$,
+\[
+  W_n(x)
+  = \frac{4^{n+1}}{2(n+1)}
+    \left(B_{n+1}\left(\frac{x+3}{4}\right) - B_{n+1}\left(\frac{x+1}{4}\right)\right).
+\]
+Moreover, $W_n(0) = E_n$ for $n \ge 0$, $n W_{n-1}(1) = (4^n - 2^n) B_n$ for
+$n \ge 2$, $(n+1) W_n(-1) = 2^{n+1}(1 - 2^{n+1}) B_{n+1}$ for $n \ge 0$, and
+$2 \sum_{j=0}^{4N-1} \chi_4(j) j^k = W_k(0) - W_k(4N)$ for all $N, k \ge 0$.
+\item[\textup{(2)}] \emph{Parity, Kummer congruence, and Sylvester--Stern
+congruence.} Every $E_{2m}$ ($m \ge 0$) is odd. For every odd prime $p$ and all
+$m_1, m_2 \ge 1$ with $2m_1 \equiv 2m_2 \pmod{p-1}$, one has
+$E_{2m_1} \equiv E_{2m_2} \pmod p$. For every odd prime $p$,
+\[
+  E_{p-1} \equiv
+  \begin{cases}
+    0 \pmod p, & p \equiv 1 \pmod 4, \\
+    2 \pmod p, & p \equiv 3 \pmod 4.
+  \end{cases}
+\]
+\item[\textup{(3)}] \emph{Decapitated Swiss-Knife GCD law.} For every integer
+$n \ge 2$, define the coefficient greatest common divisor
+$g(n) = \gcd_{0 \le j < n} |[X^j] W_n(X)|
+= \gcd_{1 \le k \le \lfloor n/2 \rfloor} |\binom{n}{2k} E_{2k}|$. Then
+\[
+  g(n) =
+  \begin{cases}
+    p, & \text{if } n = p^a \text{ for an odd prime } p \text{ and } a \ge 1, \\
+    1, & \text{otherwise.}
+  \end{cases}
+\]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Relation to prior literature}\label{subsec:lit}
+
+Finite-difference double sums for Bernoulli and Euler numbers originate with
+Worpitzky~\cite{worpitzky1883}, Hasse~\cite{hasse1930},
+Higgins~\cite{higgins1970}, and Gould~\cite{gould1972}; see also
+Cohen~\cite{cohen2007} and Boyadzhiev~\cite{boyadzhiev2018}. In particular,
+Kwang-Wu Chen~\cite[Theorem~3 and Corollary]{chen2001} proved a rational-weight
+expansion for the Euler and tangent numbers using the sequence
+$a_{0,k} = (-1)^{\lfloor k/4 \rfloor} 2^{-\lfloor k/2 \rfloor}[4 \nmid (k+1)]$,
+which coincides with $c_k$ and relates to Bala's trigonometric
+weight~\eqref{eq:dn} via $d_0 = c_0 = 1$ and $d_{k+1} = c_{k+1} - c_k$; the
+resulting Appell-shifted polynomial formula recorded in
+A153641~\cite{luschny2008} prints $[4 \nmid k]$ in place of $[4 \nmid (k+1)]$,
+which fails already at $n = 0$ and is corrected in Theorem~\ref{thm:bala}(3).
+Related Stirling-number representations for Euler polynomials and Euler numbers
+were established by Guo and Qi~\cite{guo2014} and Wei and Qi~\cite{wei2015},
+the Swiss-Knife polynomials subsequently appeared in toric topology in Choi and
+Park~\cite{choi2015} and in generalized Touchard and beta polynomial identities
+in Ceylan and Simsek~\cite{ceylan2025}, and on January~19, 2026 Tani Akinari
+recorded the $x = 0$ Stirling specialization
+$E_n = \sum_{j=0}^n (-1)^j j!\,S(n,j) 2^{(1-j)/2}\cos((j+1)\pi/4)$ without
+proof in A122045~\cite{bagula2006}. To our knowledge, no proof of Bala's
+October~3, 2016 two-part conjecture~\eqref{eq:balaogf}--\eqref{eq:baladbl} in
+$(\R[X])[[t]]$ and $\R[X]$ has previously appeared in print.
+
+Globally convergent Newton-series resummations of the Riemann zeta, Dirichlet
+$L$-, and Lerch functions go back to Hasse~\cite{hasse1930} and were extended
+by Guillera and Sondow~\cite{guillera2008}. Theorem~\ref{thm:borel} treats the
+dual regime of a factorially divergent ordinary generating function
+$\sum_{m=0}^\infty W_m(x) t^m$ resummed globally in $(x,t)$ by Bala's rational
+series $F(x,t)$, yielding exact half-pole cancellation at $t = 1/(x+2r)$ with
+truncated-Leibniz limits, simple-pole residues at $t = 1/(x+2r+1)$, the
+extended Laplace--Borel formula for $x > 1/t - 1$, all-order two-variable
+Poincar\'{e} asymptotics as $t \to 0^-$, and the Stokes jump
+$-\pi/(t\cos((\pi/2)(1/t - x)))$ for $t > 0$.
+
+In Section~\ref{sec:jfrac}, continued J-fractions and formal orthogonality for
+the secant numbers ($x = 0$) go back to Stieltjes~\cite{stieltjes1889},
+Rogers~\cite{rogers1907}, Carlitz~\cite{carlitz1959}, and
+Flajolet~\cite{flajolet1980}, and the shifted J-fraction for $W_n(x)$ was
+stated without proof by Bala on March~11, 2012 in
+A153641~\cite{luschny2008}; Theorem~\ref{thm:jfrac} provides a self-contained
+proof over $\Q$ via Rogers's lower-triangular addition matrix, determines the
+$x$-independent order-$(2K+3)$ defect $(-1)^{K+1}((K+1)!)^2$, and deduces the
+superfactorial Hankel determinant $\det H_m(x)$. In Section~\ref{sec:arith},
+the Bernoulli-polynomial relation and evaluations at $x = 0, \pm 1$ are
+classical~\cite{cohen2007,hodges2007}, the mod-$p$ congruence for $E_{2m}$ is
+due to Kummer~\cite{kummer1851}, and the odd-prime von Mangoldt law for $g(n)$
+was recorded by Luschny on December~16, 2009 in
+A153641~\cite{luschny2008} and A155457~\cite{luschny2009}; we supply elementary
+proofs combining Kummer's congruence with Lucas's theorem and formalize all
+results in Lean~4 (Section~\ref{sec:lean}).
+
+\section{Algebraic structure and Bala's formal o.g.f.\ and double-sum conjecture}\label{sec:bala}
+
+\subsection{Appell identities and rationality of Bala's weights}\label{subsec:appell}
+
+\begin{proposition}[Basic and Appell identities]\label{prop:basic}
+For every integer $n \ge 0$ and every $x \in \R$:
+\begin{enumerate}
+\item[\textup{(1)}] $W_n(X) \in \R[X]$ is the image of $W_n(X) \in \Z[X]$ under
+$\Z \hookrightarrow \R$; $[X^{n-2k}] W_n(X) = \binom{n}{2k} E_{2k}$ for
+$2k \le n$, and $[X^{n-(2k+1)}] W_n(X) = 0$ for $2k + 1 \le n$.
+\item[\textup{(2)}] $W_n(-x) = (-1)^n W_n(x)$ and
+$W_{n+1}'(X) = (n+1) W_n(X)$ in $\Z[X]$.
+\item[\textup{(3)}] $W_n(x+1) + W_n(x-1) = 2 x^n$ and
+$\sum_{0 \le k \le n,\, 2 \mid (n-k)} \binom{n}{k} W_k(x) = x^n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) follows from~\eqref{eq:Wn} and $E_{2k+1} = 0$. Since
+$n - 2k \equiv n \pmod 2$, substituting $-x$ into
+$W_n(x) = \sum_{2k \le n} \binom{n}{2k} E_{2k} x^{n-2k}$ extracts $(-1)^n$.
+Differentiating~\eqref{eq:Wn} drops the constant term $k = n + 1$ and uses
+$(n + 1 - k)\binom{n+1}{k} = (n+1)\binom{n}{k}$ for $0 \le k \le n$.
+
+For~(3), $\sum_{0 \le k \le m,\, 2 \mid (m-k)} \binom{m}{k} E_k = \delta_{m,0}$
+holds for $m = 0$ since $E_0 = 1$, for odd $m$ since $2 \mid (m-k)$ forces odd
+$k$ and $E_k = 0$, and for positive even $m$ by the defining recurrence.
+Expanding $W_k(x)$, re-indexing by $r = n - k + j$ (so $k - j = n - r$ and
+$2 \mid (r - j)$), and using $\binom{n}{k}\binom{k}{j} = \binom{n}{r}\binom{r}{j}$
+gives
+\[
+  \sum_{\substack{0 \le k \le n \\ 2 \mid (n-k)}} \binom{n}{k} W_k(x)
+  = \sum_{r=0}^n \binom{n}{r} x^{n-r}
+      \sum_{\substack{0 \le j \le r \\ 2 \mid (r-j)}} \binom{r}{j} E_j
+  = x^n.
+\]
+By the Appell shift $W_n(x+y) = \sum_{k=0}^n \binom{n}{k} W_k(x) y^{n-k}$ and
+$1^{n-k} + (-1)^{n-k} = 2\cdot \mathbf{1}_{2 \mid (n-k)}$, we deduce
+$W_n(x+1) + W_n(x-1) = 2 x^n$.
+\end{proof}
+
+\begin{proposition}[Closed form, recurrence, and sech identity for $d_n$]\label{prop:dn}
+Define $d_n^{\Q}, c_m \in \Q$ by
+\[
+  d_n^{\Q} =
+  \begin{cases}
+    0, & n \equiv 1 \pmod 4, \\
+    (-1)^{\lfloor (n+2)/4 \rfloor} 2^{-\lfloor n/2 \rfloor}, & n \not\equiv 1 \pmod 4,
+  \end{cases}
+  \quad
+  c_m =
+  \begin{cases}
+    0, & m \equiv 3 \pmod 4, \\
+    (-1)^{\lfloor m/4 \rfloor} 2^{-\lfloor m/2 \rfloor}, & m \not\equiv 3 \pmod 4.
+  \end{cases}
+\]
+Then $d_n = d_n^{\Q}$ for all $n \ge 0$, $d_n = 0$ if and only if
+$n \equiv 1 \pmod 4$, $d_0^{\Q} = c_0$, $d_{k+1}^{\Q} = c_{k+1} - c_k$ for
+$k \ge 0$, $2 d_{n+2} - 2 d_{n+1} + d_n = 0$, and
+$|d_n| \le \sqrt{2}(1/\sqrt{2})^n$. Moreover,
+\begin{align}
+  \sum_{n=0}^\infty d_n u^n
+  &= \frac{2(1-u)}{2 - 2u + u^2} \quad (|u| < \sqrt{2}),
+  &
+  \sum_{n=0}^\infty d_n (1-s)^n
+  &= \frac{2s}{1+s^2} \quad (|1-s| < \sqrt{2}), \label{eq:dogf} \\
+  \sum_{k=0}^\infty d_k (1 - e^t)^k
+  &= \frac{1}{\cosh t} \quad (|1 - e^t| < \sqrt{2}). & & \label{eq:dsech}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Write $n = 4q + r$ with $q \ge 0$ and $r \in \{0,1,2,3\}$. Then
+$\cos((n+1)\pi/4) = (-1)^q \cos((r+1)\pi/4)$ equals
+$(-1)^q/\sqrt{2}$, $0$, $-(-1)^q/\sqrt{2}$, $-(-1)^q$ for $r = 0,1,2,3$, while
+$2^{-(n-1)/2}$ equals $2^{-2q}\sqrt{2}$, $2^{-2q}$, $2^{-2q-1}\sqrt{2}$,
+$2^{-2q-1}$. Multiplying gives $d_{4q} = (-1)^q 2^{-2q}$, $d_{4q+1} = 0$, and
+$d_{4q+2} = d_{4q+3} = -(-1)^q 2^{-2q-1}$, matching $d_n^{\Q}$ and vanishing if
+and only if $r = 1$. Likewise $c_{4q} = c_{4q+1} = (-1)^q 2^{-2q}$,
+$c_{4q+2} = -(-1)^q 2^{-2q-1}$, and $c_{4q+3} = 0$ (and
+$\lfloor (m+1)/4 \rfloor = \lfloor m/4 \rfloor$ whenever
+$m \not\equiv 3 \pmod 4$), yielding $d_0^{\Q} = 1 = c_0$,
+$d_{k+1}^{\Q} = c_{k+1} - c_k$, and $2 d_{n+2} - 2 d_{n+1} + d_n = 0$ in all
+four classes modulo~$4$. Since $|\cos((n+1)\pi/4)| \le 1$,
+$|d_n| \le \sqrt{2}(1/\sqrt{2})^n$.
+
+For any $u \in \R$ and $N \ge 0$, summing
+$(2 d_{n+2} - 2 d_{n+1} + d_n) u^{n+2} = 0$ over $0 \le n \le N$ with
+$d_0 = 1$ and $d_1 = 0$ gives
+\[
+  (2 - 2u + u^2) \sum_{n=0}^{N+1} d_n u^n
+  = 2(1 - u) - 2 d_{N+2} u^{N+2} + d_{N+1} u^{N+3}.
+\]
+For $|u| < \sqrt{2}$, $2 - 2u + u^2 = (1 - u)^2 + 1 > 0$ and
+$|d_m u^m| \le \sqrt{2}(|u|/\sqrt{2})^m \to 0$, proving the first formula
+in~\eqref{eq:dogf}. Putting $u = 1 - s$ yields the second, and putting
+$s = e^t$ transforms $2 e^t/(1 + e^{2t})$ into $(\cosh t)^{-1}$,
+giving~\eqref{eq:dsech}.
+\end{proof}
+
+\subsection{Proof of Bala's double-sum and formal o.g.f.\ conjecture}\label{subsec:pfbala}
+
+Set
+\begin{equation}\label{eq:Bnk}
+  B_{n,k}(x) = \sum_{j=0}^k (-1)^j \binom{k}{j} (j + x)^n.
+\end{equation}
+Then $B_{n,k}(x) = 0$ for $k > n$, $B_{n,n}(x) = (-1)^n n!$, and by the
+binomial theorem together with
+$\sum_{j=0}^k (-1)^{k-j}\binom{k}{j} j^r = k!\,S(r,k)$,
+\begin{equation}\label{eq:Bstirl}
+  B_{n,k}(x) = \sum_{r=0}^n \binom{n}{r} x^{n-r} (-1)^k k!\,S(r,k).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bala}]
+Part~(1) is Proposition~\ref{prop:dn}. For~(3), define
+$\widetilde{W}_n(x) = \sum_{k=0}^n d_k B_{n,k}(x)$. Applying Pascal's identity
+$\binom{k+1}{j+1} = \binom{k}{j} + \binom{k}{j+1}$ gives
+$B_{n,k}(x+1) = B_{n,k}(x) - B_{n,k+1}(x)$, and iterating gives
+$B_{n,k}(x+2) + B_{n,k}(x) = 2 B_{n,k}(x) - 2 B_{n,k+1}(x) + B_{n,k+2}(x)$.
+Multiplying by $d_k$, summing over $0 \le k \le n$, and using
+$B_{n,n+1}(x) = B_{n,n+2}(x) = 0$, $d_0 = 1$, $d_1 = 0$, and
+$2 d_m - 2 d_{m-1} + d_{m-2} = 0$ for $m \ge 2$ yields
+\begin{align*}
+  \widetilde{W}_n(x+2) + \widetilde{W}_n(x)
+  &= 2 d_0 B_{n,0}(x) + 2(d_1 - d_0) B_{n,1}(x)
+   + \sum_{m=2}^n (2 d_m - 2 d_{m-1} + d_{m-2}) B_{n,m}(x) \\
+  &= 2\bigl(B_{n,0}(x) - B_{n,1}(x)\bigr) = 2(x+1)^n.
+\end{align*}
+Shifting $x \mapsto x - 1$ gives
+$\widetilde{W}_n(x+1) + \widetilde{W}_n(x-1) = 2 x^n$. By
+Proposition~\ref{prop:basic}(3), the polynomial
+$\delta_n(x) = \widetilde{W}_n(x) - W_n(x)$ obeys
+$\delta_n(x+1) + \delta_n(x-1) = 0$, hence $\delta_n(x+4) = \delta_n(x)$ for
+all $x \in \R$. Thus $\delta_n(X) - \delta_n(0)$ vanishes at $4m$ for all
+$m \ge 0$ and is identically zero, so $\delta_n(X) = C_n$ is constant and
+$2 C_n = \delta_n(1) + \delta_n(-1) = 0$ forces $\delta_n = 0$. Therefore
+$W_n(x) = \widetilde{W}_n(x)$ for all $x \in \R$, and~\eqref{eq:baladbl} holds
+in $\R[X]$ as well.
+
+Inserting~\eqref{eq:Bstirl} into $W_n(x) = \sum_{k=0}^n d_k B_{n,k}(x)$,
+swapping sums, and dropping $k > r$ (where $S(r,k) = 0$) gives the bivariate
+Stirling expansion, and specializing to $x = 0$ gives the formula for $E_n$.
+Substituting $d_0 = c_0$ and $d_{k+1} = c_{k+1} - c_k$ into
+$\sum_{k=0}^{n+1} d_k B_{n,k}(x)$ and summing by parts with $B_{n,n+1}(x) = 0$
+gives
+\[
+  W_n(x)
+  = \sum_{k=0}^n c_k\bigl(B_{n,k}(x) - B_{n,k+1}(x)\bigr)
+  = \sum_{k=0}^n c_k B_{n,k}(x+1)
+  = \sum_{k=0}^n c_k \sum_{v=0}^k (-1)^v \binom{k}{v} (x + v + 1)^n.
+\]
+
+For~(2), set $\mathcal{R} = \R[X]$. Each $1 - (k+X)t \in \mathcal{R}[[t]]$ has
+constant term $1$ and inverse $\sum_{m=0}^\infty (k+X)^m t^m$, so
+\begin{equation}\label{eq:Gcoeff}
+  [t^m] \mathcal{G}_n(X;t)
+  = \sum_{k=0}^n (-1)^k \binom{n}{k} (k+X)^m
+  = B_{m,n}(X)
+  \qquad (n, m \ge 0).
+\end{equation}
+Thus $[t^m]\mathcal{G}_n(X;t) = 0$ for $m < n$ and
+$[t^n]\mathcal{G}_n(X;t) = (-1)^n n!$. Putting
+$P_n(X;t) = \prod_{k=0}^n (1 - (k+X)t)$, the product
+$P_n(X;t)\mathcal{G}_n(X;t) = \sum_{k=0}^n (-1)^k \binom{n}{k} \prod_{j \neq k}(1 - (j+X)t)$
+has $t$-degree at most $n$, vanishes on $[t^m]$ for $m < n$ since
+$\mathcal{G}_n \in (t)^n$, and has
+$[t^n](P_n \mathcal{G}_n) = ([t^0] P_n)([t^n]\mathcal{G}_n) = (-1)^n n!$, so
+$P_n(X;t)\mathcal{G}_n(X;t) = (-1)^n n! t^n$. Finally, for $0 \le m \le N$,
+\eqref{eq:Gcoeff}, $B_{m,n}(X) = 0$ for $m < n \le N$, and~\eqref{eq:baladbl}
+yield
+\[
+  [t^m] \sum_{n=0}^N d_n \mathcal{G}_n(X;t)
+  = \sum_{n=0}^m d_n B_{m,n}(X)
+  = W_m(X)
+  = [t^m] \sum_{r=0}^\infty W_r(X) t^r,
+\]
+so $\sum_{r=0}^\infty W_r(X) t^r - \sum_{n=0}^N d_n \mathcal{G}_n(X;t) \in (t)^{N+1}$.
+\end{proof}
+
+Table~\ref{tab:arith} lists $E_n$, $d_n$, $c_n$, $W_n(\pm 1)$, the decapitated
+coefficient GCD $g(n)$ ($n \ge 2$), and row $n$ of A153641~\cite{luschny2008}
+for $0 \le n \le 10$.
+
+\begin{table}[htbp]
+\centering
+\caption{Arithmetic invariants and nonzero coefficient rows of $W_n(X)$ for
+$0 \le n \le 10$.}\label{tab:arith}
+\small
+\begin{tabular}{@{}rrrrrrrl@{}}
+\toprule
+$n$ & $E_n$ & $d_n$ & $c_n$ & $W_n(1)$ & $W_n(-1)$ & $g(n)$ & Nonzero row $(T(n,k))_{0 \le 2k \le n}$ \\
+\midrule
+$0$  & $1$      & $1$     & $1$     & $1$    & $1$     & --- & $1$ \\
+$1$  & $0$      & $0$     & $1$     & $1$    & $-1$    & --- & $1$ \\
+$2$  & $-1$     & $-1/2$  & $1/2$   & $0$    & $0$     & $1$ & $1, -1$ \\
+$3$  & $0$      & $-1/2$  & $0$     & $-2$   & $2$     & $3$ & $1, -3$ \\
+$4$  & $5$      & $-1/4$  & $-1/4$  & $0$    & $0$     & $1$ & $1, -6, 5$ \\
+$5$  & $0$      & $0$     & $-1/4$  & $16$   & $-16$   & $5$ & $1, -10, 25$ \\
+$6$  & $-61$    & $1/8$   & $-1/8$  & $0$    & $0$     & $1$ & $1, -15, 75, -61$ \\
+$7$  & $0$      & $1/8$   & $0$     & $-272$ & $272$   & $7$ & $1, -21, 175, -427$ \\
+$8$  & $1385$   & $1/16$  & $1/16$  & $0$    & $0$     & $1$ & $1, -28, 350, -1708, 1385$ \\
+$9$  & $0$      & $0$     & $1/16$  & $7936$ & $-7936$ & $3$ & $1, -36, 630, -5124, 12465$ \\
+$10$ & $-50521$ & $-1/32$ & $1/32$  & $0$    & $0$     & $1$ & $1, -45, 1050, -12810, 62325, -50521$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Global Borel resummation, half-pole cancellation, Poincar\'{e} asymptotics, and Stokes jump}\label{sec:borel}
+
+Keep $d_n$, $\mathcal{T}_n(x,t)$, and $F(x,t)$ as in Theorem~\ref{thm:borel},
+and for $a \in \R \setminus (-\Z_{\ge 0})$ put
+\begin{equation}\label{eq:Pin}
+  \Pi_n(a)
+  = \frac{n!}{\prod_{k=0}^n (k + a)}
+  = \sum_{k=0}^n \frac{(-1)^k \binom{n}{k}}{k + a}
+  \qquad (n \ge 0).
+\end{equation}
+
+\subsection{Pochhammer collapse, absolute convergence, and partial fractions}\label{subsec:pf}
+
+\begin{theorem}[Global convergence and partial-fraction expansion]\label{thm:pf}
+Parts~\textup{(1)} and~\textup{(2)} of Theorem~\ref{thm:borel} hold.
+\end{theorem}
+
+\begin{proof}
+Identity~\eqref{eq:Pin} holds at $n = 0$ ($1/a = 1/a$), and by induction via
+$\binom{n+1}{k} = \binom{n}{k} + \binom{n}{k-1}$,
+\[
+  \sum_{k=0}^{n+1} \frac{(-1)^k \binom{n+1}{k}}{k + a}
+  = \Pi_n(a) - \Pi_n(a+1)
+  = \frac{n!}{\prod_{k=0}^n (k+a)}\left(1 - \frac{a}{n + 1 + a}\right)
+  = \frac{(n+1)!}{\prod_{k=0}^{n+1} (k+a)}.
+\]
+For $t = 0$, Theorem~\ref{thm:borel}(1) reduces to
+$\sum_{k=0}^n (-1)^k \binom{n}{k} = \delta_{n,0}$. For $t \neq 0$ with
+$1 - (k+x)t \neq 0$ ($0 \le k \le n$), put $a = x - 1/t$, so
+$1 - (k+x)t = -t(k+a) \neq 0$; multiplying~\eqref{eq:Pin} by $-1/t$ yields
+\begin{equation}\label{eq:Tpoch}
+  \sum_{k=0}^n \frac{(-1)^k \binom{n}{k}}{1 - (k+x)t}
+  = -\frac{1}{t}\,\Pi_n\left(x - \frac{1}{t}\right)
+  = \frac{n! (-t)^n}{\prod_{k=0}^n (1 - (k+x)t)}.
+\end{equation}
+If $t \neq 0$ and $1 - (k+x)t \neq 0$ for all $k \ge 0$, pick integers
+$N_0, K \ge 1$ with $N_0 + a \ge 1$ and $|a| \le K$. For $m \ge 1$,
+\[
+  \frac{\Pi_{N_0+m}(a)}{\Pi_{N_0+m-1}(a)}
+  = \frac{N_0 + m}{N_0 + m + a}
+  \le 1 + \frac{K}{m}
+  \le \left(\frac{m+1}{m}\right)^K,
+\]
+which telescopes over $1 \le m \le j$ to
+$|\Pi_{N_0+j}(a)| \le |\Pi_{N_0}(a)|(j+1)^K$. With
+$|d_n| \le \sqrt{2}(1/\sqrt{2})^n$ and~\eqref{eq:Tpoch},
+\begin{equation}\label{eq:Tgeom}
+  |\mathcal{T}_{N_0+j}(x,t)|
+  \le \frac{\sqrt{2}\,|\Pi_{N_0}(a)|}{|t|}\,(j+1)^K
+      \left(\frac{1}{\sqrt{2}}\right)^{N_0+j},
+\end{equation}
+so $\sum_{n=0}^\infty |\mathcal{T}_n(x,t)| < \infty$ by the ratio test.
+
+For part~(2), set $S(a) = \sum_{n=0}^\infty d_n \Pi_n(a)$, so
+$F(x,t) = -(1/t) S(a)$. Applying $\Pi_n(a) - \Pi_n(a+1) = \Pi_{n+1}(a)$ twice
+gives $\Pi_n(a) + \Pi_n(a+2) = 2\Pi_n(a) - 2\Pi_{n+1}(a) + \Pi_{n+2}(a)$.
+Summing against $d_n$ for $0 \le n \le N$ and using $d_0 = 1$, $d_1 = 0$,
+$2\Pi_0(a) - 2\Pi_1(a) = 2/(a+1)$, and $2 d_{n+2} - 2 d_{n+1} + d_n = 0$ leaves
+\[
+  \sum_{n=0}^N d_n\bigl(\Pi_n(a) + \Pi_n(a+2)\bigr)
+  = \frac{2}{a+1} - 2 d_{N+1}\Pi_{N+1}(a) + d_N \Pi_{N+2}(a).
+\]
+Sending $N \to \infty$ via~\eqref{eq:Tgeom} gives
+\begin{equation}\label{eq:Sshift}
+  S(a) + S(a+2) = \frac{2}{a+1},
+  \qquad
+  F(x,t) + F(x+2,t) = \frac{2}{1 - (x+1)t},
+\end{equation}
+and iterating~\eqref{eq:Sshift} $R$ times gives
+\begin{equation}\label{eq:Siter}
+  S(a) = 2 \sum_{r=0}^{R-1} \frac{(-1)^r}{a + 2r + 1} + (-1)^R S(a + 2R).
+\end{equation}
+For any $b > 0$, $0 < \Pi_n(b) \le 1/b$ for all $n \ge 0$, so
+$|S(b)| \le b^{-1}\sum_{n=0}^\infty |d_n| \le (2 + \sqrt{2})/b$. Hence
+$S(a + 2R) \to 0$ as $R \to \infty$, and multiplying~\eqref{eq:Siter} by $-1/t$
+yields the partial-fraction limit. When $a = x - 1/t > 0$, integrating
+$(1 + s^2)^{-1} = \sum_{r=0}^{R-1} (-1)^r s^{2r} + (-1)^R s^{2R}/(1 + s^2)$
+against $2 s^a$ on $(0,1]$ leaves remainder bounded by
+$2/(a + 2R + 1) \to 0$, giving $S(a) = 2\int_0^1 s^a(1 + s^2)^{-1}\,ds$ and
+$F(x,t) = -(2/t)\int_0^1 s^{x - 1/t}(1 + s^2)^{-1}\,ds$.
+\end{proof}
+
+\begin{remark}\label{rem:spec}
+At $(x,t) = (0,-1)$ ($a = 1$), $F(0,-1) = 2\int_0^1 s(1+s^2)^{-1}\,ds = \log 2$;
+at $(x,t) = (0,-1/2)$ ($a = 2$),
+$F(0,-1/2) = 4\int_0^1 s^2(1+s^2)^{-1}\,ds = 4 - \pi$; and at
+$(x,t) = (0,-1/5)$ ($a = 5$),
+$F(0,-1/5) = 10\int_0^1 s^5(1+s^2)^{-1}\,ds = 5\log 2 - 5/2$
+(cf.\ Table~\ref{tab:stokes}).
+\end{remark}
+
+\subsection{Exact half-pole cancellation and simple-pole residues}\label{subsec:poles}
+
+\begin{theorem}[Half-pole cancellation and residue formula]\label{thm:poles}
+Part~\textup{(3)} of Theorem~\ref{thm:borel} holds.
+\end{theorem}
+
+\begin{proof}
+Fix $x \in \R$ and $r \ge 0$. First assume $c_e = x + 2r \neq 0$ and put
+$t_{2r} = 1/c_e$ and
+$\delta_e = \min\bigl(|t_{2r}|/2,\, |t_{2r}|/(2(|c_e| + 2r + 2))\bigr)$. On
+$U_e = \{t \in \R : 0 < |t - t_{2r}| < \delta_e\}$, we have $t \neq 0$ and
+$0 < |1/t - c_e| < 1/2$, so $1/t - x \in (2r - 1/2, 2r + 1/2) \setminus \{2r\}$
+avoids $\Z_{\ge 0}$ and $a(t) = x - 1/t$ satisfies $a(t) + 2r + 2 > 3/2$.
+By~\eqref{eq:Siter} with $R = r + 1$ and the Mellin formula for
+$S(a(t) + 2r + 2)$,
+\begin{equation}\label{eq:Flocal}
+  F(x,t)
+  = 2 \sum_{m=0}^r \frac{(-1)^m}{1 - (x + 2m + 1)t}
+  - \frac{2(-1)^{r+1}}{t} \int_0^1 \frac{s^{a(t) + 2r + 2}}{1 + s^2}\,ds
+  \qquad (t \in U_e).
+\end{equation}
+As $t \to t_{2r}$ ($t \neq t_{2r}$), $a(t) \to -2r$, each finite-sum term
+converges to $2 c_e (-1)^m/(2r - 2m - 1)$, and since $|s^u - s^2| \le |u - 2|$
+on $[0,1]$ for $u \ge 1$, the integral tends to
+$\int_0^1 s^2(1 + s^2)^{-1}\,ds = 1 - \pi/4$. Thus
+\[
+  \lim_{\substack{t \to t_{2r} \\ t \neq t_{2r}}} F(x,t)
+  = 2 c_e \sum_{m=0}^{r-1} \frac{(-1)^m}{2(r - m) - 1}
+  - 2 c_e (-1)^r - 2 c_e (-1)^{r+1}\left(1 - \frac{\pi}{4}\right).
+\]
+The terms $\mp 2 c_e(-1)^r$ cancel, and re-indexing $j = r - 1 - m$ yields
+$-c_e(-1)^r\bigl(\pi/2 + 2\sum_{j=0}^{r-1} (-1)^j/(2j+1)\bigr)$.
+
+Next assume $c_o = x + 2r + 1 \neq 0$ and put $t_{2r+1} = 1/c_o$. On the
+punctured neighborhood where
+$1/t - x \in (2r + 1/2, 2r + 3/2) \setminus \{2r + 1\}$,
+formula~\eqref{eq:Flocal} remains valid because
+$a(t) + 2r + 2 \in (1/2, 3/2) \subset (0,\infty)$. Every summand with
+$0 \le m < r$ has finite limit $c_o/(r - m)$, and the integral term has finite
+limit $c_o(-1)^r \log 2$, while the $m = r$ summand equals
+$-2(-1)^r/(c_o(t - t_{2r+1}))$. Hence
+$(t - t_{2r+1}) F(x,t) \to -2(-1)^r/c_o \neq 0$ and $|F(x,t)| \to +\infty$.
+\end{proof}
+
+\subsection{Laplace--Borel representation and exact Stokes discontinuity}\label{subsec:stokes}
+
+\begin{theorem}[Laplace--Borel integral and Stokes jump]\label{thm:stokes}
+Parts~\textup{(4)} and~\textup{(5)} of Theorem~\ref{thm:borel} hold.
+\end{theorem}
+
+\begin{proof}
+For~(4), let $t < 0$, $x > 1/t - 1$, and $1 - xt \neq 0$. Put
+$a = x - 1/t > -1$ ($a \neq 0$) and $s = -t > 0$; then
+$1 - (k+x)t = s(k+a) \neq 0$ for all $k \ge 0$, and
+\[
+  \frac{e^{-u} e^{xtu}}{\cosh(tu)}
+  = \frac{2 e^{-s(a+1)u}}{1 + e^{-2su}}
+  \le 2 e^{-s(a+1)u}
+  \qquad (u > 0),
+\]
+which lies in $L^1(0,\infty)$ since $s(a+1) > 0$. Substituting $y = e^{-su}$
+yields
+\[
+  \int_0^\infty \frac{e^{-u} e^{xtu}}{\cosh(tu)}\,du
+  = -\frac{2}{t} \int_0^1 \frac{y^a}{1 + y^2}\,dy.
+\]
+For $a > 0$ this equals $F(x,t)$ by Theorem~\ref{thm:pf}. For $-1 < a < 0$, the
+truncated geometric expansion
+$(1 + y^2)^{-1} = \sum_{r=0}^{R-1} (-1)^r y^{2r} + (-1)^R y^{2R}/(1 + y^2)$
+converges in $L^1(0,1)$ because $a + 1 > 0$, identifying the integral with
+$2 \lim_{R \to \infty} \sum_{r=0}^{R-1} (-1)^r/(1 - (x+2r+1)t) = F(x,t)$.
+
+For~(5), let $t > 0$, $x < 1/t + 1$, and $1 - (k+x)t \neq 0$ ($k \ge 0$). Set
+$\alpha = 1/t - x > -1$, so $\alpha \notin \Z_{\ge 0}$ and hence $\alpha$ is
+not an odd integer, giving $\cos(\pi\alpha/2) \neq 0$. Since
+$1 - xt + t = t(\alpha + 1) > 0$, the integrand
+$2 e^{-t(\alpha+1)u}/(1 + e^{-2tu})$ belongs to $L^1(0,\infty)$, and expanding
+$(1 + e^{-2tu})^{-1}$ gives
+\begin{equation}\label{eq:Ipf}
+  I(x,t)
+  := \int_0^\infty \frac{e^{-u} e^{xtu}}{\cosh(tu)}\,du
+  = \frac{2}{t} \lim_{R \to \infty} \sum_{r=0}^{R-1} \frac{(-1)^r}{2r + 1 + \alpha}.
+\end{equation}
+Since $1 - (x + 2r + 1)t = -t(2r + 1 - \alpha)$, combining Theorem~\ref{thm:pf}
+with~\eqref{eq:Ipf} gives
+\begin{equation}\label{eq:MLdiff}
+  F(x,t) - I(x,t)
+  = -\frac{2}{t} \lim_{R \to \infty} \sum_{r=0}^{R-1} (-1)^r
+      \left(\frac{1}{2r + 1 - \alpha} + \frac{1}{2r + 1 + \alpha}\right).
+\end{equation}
+When $-1 < \alpha < 1$, put $\sigma = (1 - \alpha)/2 \in (0,1)$. By Euler's
+reflection and beta identities,
+\[
+  \frac{\pi}{\cos(\pi\alpha/2)}
+  = \frac{\pi}{\sin(\pi\sigma)}
+  = \Gamma(\sigma)\Gamma(1 - \sigma)
+  = \int_0^1 y^{\sigma - 1}(1 - y)^{-\sigma}\,dy.
+\]
+Splitting at $y = 1/2$, reflecting $y \mapsto 1 - y$ on $[1/2,1]$, and
+substituting $y = s^2/(1 + s^2)$ ($s \in (0,1]$) yields
+\begin{equation}\label{eq:MLsec}
+  \frac{\pi}{\cos(\pi\alpha/2)}
+  = 2 \int_0^1 \frac{s^{-\alpha} + s^\alpha}{1 + s^2}\,ds
+  = 2 \lim_{R \to \infty} \sum_{r=0}^{R-1} (-1)^r
+      \left(\frac{1}{2r + 1 - \alpha} + \frac{1}{2r + 1 + \alpha}\right).
+\end{equation}
+By induction on $k \ge 0$, the outer equality in~\eqref{eq:MLsec} extends to
+all $\alpha \in (-1, 2k+1) \setminus \{2r+1 : r \ge 0\}$: if
+$2k + 1 < \alpha < 2k + 3$, then $\beta = \alpha - 2 \in (-1, 2k+1)$ avoids odd
+integers, $\cos(\pi\alpha/2) = -\cos(\pi\beta/2)$, and
+\begin{align*}
+  \sum_{r=0}^R (-1)^r\left(\frac{1}{2r+1-\alpha} + \frac{1}{2r+1+\alpha}\right)
+  &= -\sum_{r=0}^R (-1)^r\left(\frac{1}{2r+1-\beta} + \frac{1}{2r+1+\beta}\right) \\
+  &\quad + (-1)^R\left(\frac{1}{2R+1-\beta} + \frac{1}{2R+3+\beta}\right),
+\end{align*}
+whose limit as $R \to \infty$ is
+$-\pi/(2\cos(\pi\beta/2)) = \pi/(2\cos(\pi\alpha/2))$. Substituting~\eqref{eq:MLsec}
+into~\eqref{eq:MLdiff} proves $F(x,t) - I(x,t) = -\pi/(t\cos((\pi/2)(1/t - x)))$.
+\end{proof}
+
+Table~\ref{tab:stokes} illustrates Theorems~\ref{thm:pf}, \ref{thm:poles},
+and~\ref{thm:stokes} to ten decimal places across both sectors $t < 0$
+(including $(x,t) = (-3/2, -1/2)$ in $1/t - 1 < x < 1/t$) and $t > 0$
+(including three removable even nodes $t_{2r}$, where $F_{\mathrm{lim}}$ is the
+limit of Theorem~\ref{thm:poles}).
+
+\begin{table}[htbp]
+\centering
+\caption{Global Borel resummation $F(x,t)$ (or removable limit
+$F_{\mathrm{lim}}$), Laplace--Borel integral $I(x,t)$, and Stokes jump
+$F(x,t) - I(x,t)$ to $10$ decimal places.}\label{tab:stokes}
+\footnotesize
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+$(x,t)$ & Regime & $F$ or $F_{\mathrm{lim}}$ & $I(x,t)$ & $F - I$ & Exact note \\
+\midrule
+$(0, -1/5)$    & $t < 0$            & $0.9657359028$   & $0.9657359028$ & $0.0000000000$   & $5\log 2 - 5/2$ \\
+$(0, -1/2)$    & $t < 0$            & $0.8584073464$   & $0.8584073464$ & $0.0000000000$   & $4 - \pi$ \\
+$(0, -1)$      & $t < 0$            & $0.6931471806$   & $0.6931471806$ & $0.0000000000$   & $\log 2$ \\
+$(1/2, -1/2)$  & $t < 0$            & $0.7166846891$   & $0.7166846891$ & $0.0000000000$   & $F = I$ \\
+$(-3/2, -1/2)$ & $1/t - 1 < x < 1/t$ & $1.9499819776$  & $1.9499819776$ & $0.0000000000$   & extended $F = I$ \\
+$(0, 6/25)$    & $t > 0$ Stokes     & $-12.5985739920$ & $0.9531595197$ & $-13.5517335117$ & $-25\pi/(6\cos(25\pi/12))$ \\
+$(0, 1/4)$     & rem.\ $r = 2$      & $-11.6165186405$ & $0.9498519738$ & $-12.5663706144$ & $-2\pi - 16/3$, jump $-4\pi$ \\
+$(0, 2/5)$     & $t > 0$ Stokes     & $12.0030632067$  & $0.8958558613$ & $11.1072073454$  & jump $5\pi\sqrt{2}/2$ \\
+$(1/2, 2/5)$   & rem.\ $r = 1$      & $8.9269908170$   & $1.0730091830$ & $7.8539816340$   & $5\pi/4 + 5$, jump $5\pi/2$ \\
+$(1/2, 2)$     & rem.\ $r = 0$      & $-0.7853981634$  & $0.7853981634$ & $-1.5707963268$  & $-\pi/4$, jump $-\pi/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Secant moments, Dirichlet beta formula, and all-order Poincar\'{e} asymptotics}\label{subsec:poincare}
+
+\begin{theorem}[Dirichlet beta formula, o.g.f.\ divergence, Stieltjes transform, and Poincar\'{e} asymptotics]\label{thm:poincare}
+Part~\textup{(6)} of Theorem~\ref{thm:borel} holds.
+\end{theorem}
+
+\begin{proof}
+Set $\mu_m = \int_0^\infty w^{2m}(\cosh(\pi w/2))^{-1}\,dw$ ($m \ge 0$), which
+converges since $0 < (\cosh(\pi w/2))^{-1} \le 2 e^{-\pi w/2}$. Expanding
+$2(e^{\pi w/2} + e^{-\pi w/2})^{-1} = 2\sum_{r=0}^{R-1}(-1)^r e^{-(2r+1)\pi w/2} + 2(-1)^R e^{-(2R+1)\pi w/2}/(1 + e^{-\pi w})$
+and integrating against $w^{2m}$ gives remainder at most
+$2(2m)!(2/((2R+1)\pi))^{2m+1} \to 0$, so
+\begin{equation}\label{eq:dirbeta}
+  \mu_m
+  = 2 (2m)! \left(\frac{2}{\pi}\right)^{2m+1}
+      \sum_{r=0}^\infty \frac{(-1)^r}{(2r+1)^{2m+1}}.
+\end{equation}
+For $|v| < \pi/2$, applying $\int_0^\infty e^{-cw}\cos(vw)\,dw = c/(c^2 + v^2)$
+to the same alternating expansion gives
+\[
+  J(v)
+  := \int_0^\infty \frac{\cos(vw)}{\cosh(\pi w/2)}\,dw
+  = 2 \lim_{R \to \infty} \sum_{r=0}^{R-1}
+      (-1)^r\,\frac{(2r+1)\pi/2}{((2r+1)\pi/2)^2 + v^2}
+  = \frac{1}{\cosh v},
+\]
+by evaluating the complex Mittag-Leffler identity
+$\pi/\cos(\pi z/2) = 2\lim_{R \to \infty}\sum_{r=0}^{R-1}(-1)^r((2r+1-z)^{-1} + (2r+1+z)^{-1})$
+on $|\repart\,z| < 1$ at $z = 2iv/\pi$. Inserting
+$|\cos y - \sum_{j=0}^k (-1)^j y^{2j}/(2j)!| \le |y|^{2k+2}/(2k+2)!$ into
+$J(v) = (\cosh v)^{-1}$ and multiplying by $\cosh v$ yields
+\[
+  \left|1 - \left(\sum_{j=0}^k (-1)^j \mu_j \frac{v^{2j}}{(2j)!}\right)
+            \left(\sum_{i=0}^k \frac{v^{2i}}{(2i)!}\right)\right|
+  = O\bigl(|v|^{2k+2}\bigr) \qquad (v \to 0)
+\]
+for every $k \ge 0$. Equating coefficients gives $\mu_0 = 1$ and
+$\sum_{j=0}^n \binom{2n}{2j}(-1)^j \mu_j = 0$ ($n \ge 1$), so
+$(-1)^m \mu_m = E_{2m}$. Pairing consecutive terms in~\eqref{eq:dirbeta} shows
+that the sum exceeds $1 - 3^{-(2m+1)} \ge 2/3 > 1/2$, whence
+$(-1)^m E_{2m} > (2m)!(2/\pi)^{2m+1}$.
+
+If $\sum_{m=0}^\infty W_m(x) t^m$ converged for some $x \in \R$ and
+$t \neq 0$, then $|W_m(x) t^m| \le B$ for some $B > 0$, so
+$E_{2m} = \sum_{k=0}^{2m}\binom{2m}{k}(-x)^{2m-k} W_k(x)$ would imply
+$|E_{2m}|\,|t|^{2m} \le B(1 + |x|\,|t|)^{2m}$, contradicting
+$|E_{2m}| > (2m)!(2/\pi)^{2m+1}$ as $m \to \infty$.
+
+For $t < 0$, combining Theorem~\ref{thm:stokes}, the identity
+$J(tu) = (\cosh(tu))^{-1}$, Fubini's theorem on $(0,\infty)^2$, and the cosine
+Laplace transform $\int_0^\infty e^{-u}\cos(twu)\,du = (1 + t^2 w^2)^{-1}$
+gives
+\[
+  F(0,t)
+  = \int_0^\infty e^{-u}\left(\int_0^\infty \frac{\cos(twu)}{\cosh(\pi w/2)}\,dw\right) du
+  = \int_0^\infty \frac{dw}{(1 + t^2 w^2)\cosh(\pi w/2)}.
+\]
+Since $(1 + t^2 w^2)^{-1} - \sum_{j=0}^{M-1}(-1)^j t^{2j} w^{2j} = (-1)^M t^{2M} w^{2M}/(1 + t^2 w^2)$
+and $W_{2j+1}(0) = 0$, we obtain for every $M \ge 0$
+\[
+  R_{2M}(t)
+  = (-1)^M t^{2M} \int_0^\infty \frac{w^{2M}}{(1 + t^2 w^2)\cosh(\pi w/2)}\,dw,
+\]
+and $0 < (1 + t^2 w^2)^{-1} < 1$ on $(0,\infty)$ forces
+$0 < (-1)^M R_{2M}(t) < t^{2M}\mu_M = |E_{2M}|\,|t|^{2M}$.
+
+Finally, fix $x \in \R$ and $N \ge 0$, and put $a_k = E_k/k!$ and
+$b_j = x^j/j!$. Combining $|(\cosh v)^{-1} - \sum_{k=0}^N a_k v^k| \le C_1 |v|^{N+1}$
+on $\R$ (from the cosine remainder in $J(v)$ on $|v| \le 1$ and trivial growth
+on $|v| \ge 1$) with $|e^{xv} - \sum_{j=0}^N b_j v^j| \le (|x|\,|v|)^{N+1} e^{|x|\,|v|}$,
+$|v|^d \le d!\,e^{|v|}$ on cross terms with $k + j \ge N + 1$, and
+$\sum_{k=0}^m a_k b_{m-k} = W_m(x)/m!$ gives a constant $C_{\mathrm{tot}} \ge 0$
+such that
+\[
+  \left|\frac{e^{xv}}{\cosh v} - \sum_{m=0}^N W_m(x)\,\frac{v^m}{m!}\right|
+  \le C_{\mathrm{tot}}\,|v|^{N+1} e^{(|x|+1)|v|}
+  \qquad (v \in \R).
+\]
+For $t \in (-\delta, 0)$ with $\delta = (2(|x| + N + 2))^{-1}$, we have
+$1/t < x - 1$, $1 - xt \neq 0$, and $(|x| + 1)|t| \le 1/2$, so
+Theorem~\ref{thm:stokes} and $\int_0^\infty e^{-u}(tu)^m/m!\,du = t^m$ give
+\[
+  \left|\frac{F(x,t) - \sum_{m=0}^{N-1} W_m(x) t^m}{t^N} - W_N(x)\right|
+  \le C_{\mathrm{tot}}\,|t| \int_0^\infty u^{N+1} e^{-u/2}\,du
+  = C_{\mathrm{tot}}(N+1)!\,2^{N+2}|t| \to 0
+\]
+as $t \to 0^-$. This completes the proof of Theorem~\ref{thm:borel}.
+\end{proof}
+
+Table~\ref{tab:poincare} displays the strict truncation sandwich
+$0 < (-1)^M R_{2M}(t) < |E_{2M}|\,|t|^{2M}$ at $x = 0$ for $t = -1/5$ and
+$t = -1/2$ across $2M \in \{2, 4, 6, 8, 10\}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Alternating Poincar\'{e} remainders $(-1)^M R_{2M}(t)$ and
+first-omitted-term bounds $|E_{2M}|\,|t|^{2M}$ at $x = 0$ (to $10$ decimal
+places).}\label{tab:poincare}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$2M$ & $(-1)^M R_{2M}(-1/5)$ & $|E_{2M}|(1/5)^{2M}$ & $(-1)^M R_{2M}(-1/2)$ & $|E_{2M}|(1/2)^{2M}$ \\
+\midrule
+$2$  & $0.0342640972$ & $0.0400000000$ & $0.1415926536$ & $0.2500000000$ \\
+$4$  & $0.0057359028$ & $0.0080000000$ & $0.1084073464$ & $0.3125000000$ \\
+$6$  & $0.0022640972$ & $0.0039040000$ & $0.2040926536$ & $0.9531250000$ \\
+$8$  & $0.0016399028$ & $0.0035456000$ & $0.7490323464$ & $5.4101562500$ \\
+$10$ & $0.0019056972$ & $0.0051733504$ & $4.6611239036$ & $49.3369140625$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal orthogonal polynomials, continued J-fraction, and Hankel determinants}\label{sec:jfrac}
+
+Working over $\Q$, note that $\mathcal{L}_x(Y^i) = W_i(x)$ is indefinite (as
+$\mathcal{L}_x(Q_m^2) = (-1)^m(m!)^2$ alternates in sign) and strictly
+quasi-definite for every $x \in \Q$. Define the Rogers matrix
+$R = (R_{n,k})_{n,k \ge 0}$ over $\Z$ by $R_{0,0} = 1$, $R_{0,k+1} = 0$, and
+\begin{equation}\label{eq:rogers}
+  R_{n+1,0} = -R_{n,1},
+  \qquad
+  R_{n+1,k+1} = R_{n,k} - (k+2)^2 R_{n,k+2}
+  \qquad (n, k \ge 0).
+\end{equation}
+Induction on $n$ yields $R_{n,k} = 0$ for $k > n$, $R_{n,n} = 1$, and
+$R_{n,k} = 0$ for $n - k$ odd. To verify $R_{n,0} = E_n$, put
+$g_m(t) = (-1)^m m!(\sinh t)^m(\cosh t)^{-(m+1)}$, so $g_m(0) = \delta_{m,0}$
+and $g_m'(t) = g_{m+1}(t) - m^2 g_{m-1}(t)$ (with $0^2 g_{-1} = 0$); by
+induction, $(d/dt)^n g_0(t) = \sum_{m=0}^n R_{n,m} g_m(t)$, whence
+$(d/dt)^n|_{t=0}(\cosh t)^{-1} = R_{n,0}$, and Leibniz's rule on
+$\cosh t\cdot (\cosh t)^{-1} = 1$ gives $R_{n,0} = E_n$.
+
+For $x \in \Q$, the shifted Rogers matrix
+$R^{(x)}_{n,k} = \sum_{j=k}^n \binom{n}{j} x^{n-j} R_{j,k} \in \Q$ satisfies
+$R^{(x)}_{n,0} = W_n(x)$, $R^{(x)}_{n,n} = 1$, $R^{(x)}_{n,k} = 0$ for $k > n$,
+and
+\begin{equation}\label{eq:rogersx}
+  R^{(x)}_{n+1,0} = x R^{(x)}_{n,0} - R^{(x)}_{n,1},
+  \qquad
+  R^{(x)}_{n+1,k+1} = R^{(x)}_{n,k} + x R^{(x)}_{n,k+1} - (k+2)^2 R^{(x)}_{n,k+2}.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:jfrac}]
+(1) Monicity and $\deg Q_m = m$ follow by induction from the three-term
+recurrence. We verify by strong induction on $k$ that
+\begin{equation}\label{eq:LQ}
+  \mathcal{L}_x\bigl(Y^n Q_k(x;Y)\bigr) = (-1)^k (k!)^2 R^{(x)}_{n,k}
+  \qquad (n, k \ge 0).
+\end{equation}
+For $k = 0$, $\mathcal{L}_x(Y^n) = W_n(x) = R^{(x)}_{n,0}$; for $k = 1$,
+$\mathcal{L}_x(Y^n(Y - x)) = W_{n+1}(x) - x W_n(x) = -R^{(x)}_{n,1}$
+by~\eqref{eq:rogersx}; for $k + 2$, expanding
+$Y^n Q_{k+2} = Y^{n+1} Q_{k+1} - x Y^n Q_{k+1} + (k+1)^2 Y^n Q_k$ and
+applying~\eqref{eq:rogersx} gives
+$(-1)^{k+1}((k+1)!)^2(-(k+2)^2 R^{(x)}_{n,k+2}) = (-1)^{k+2}((k+2)!)^2 R^{(x)}_{n,k+2}$.
+From~\eqref{eq:LQ}, $\mathcal{L}_x(Y^n Q_k) = 0$ for $n < k$ and
+$\mathcal{L}_x(Y^k Q_k) = (-1)^k(k!)^2$; expanding $Q_m$ yields
+$\mathcal{L}_x(Q_m Q_k) = \delta_{m,k}(-1)^m(m!)^2$ for all $m, k \ge 0$.
+
+(2) In $\Q[[z]]$, write
+$\Phi_k(z) = \sum_{n=0}^\infty R^{(x)}_{n,k} z^n = z^k U_k(z)$, where
+$[z^0] U_k = R^{(x)}_{k,k} = 1$ so $U_k \in \Q[[z]]^\times$. Summing~\eqref{eq:rogersx}
+against $z^{n+1}$ yields $(1 - xz) U_0 + z U_1 = 1$ and
+$(1 - xz) U_s + (s+1)^2 z^2 U_{s+1} = U_{s-1}$ ($s \ge 1$). Setting
+$\Theta_s = s^2 z^2 U_s U_{s-1}^{-1} \in z^2\Q[[z]]$ for $s \ge 1$ gives
+\begin{equation}\label{eq:Theta}
+  \Theta_s(z) = s^2 z^2 \bigl(1 - xz + \Theta_{s+1}(z)\bigr)^{-1},
+  \qquad
+  z\Phi_0(z) = z\bigl(1 - xz + \Theta_1(z)\bigr)^{-1}.
+\end{equation}
+If $A, B \in 1 + z\Q[[z]]$ agree below $z^d$ with $[z^d](A - B) = \gamma$, then
+$A^{-1} - B^{-1} = -A^{-1} B^{-1}(A - B)$ agrees with $0$ below $z^d$ and has
+$[z^d](A^{-1} - B^{-1}) = -\gamma$. Induction on $j \ge 0$ via~\eqref{eq:Theta}
+yields, for every $s \ge 1$, $[z^i](\Theta_s - T_j(x,s)) = 0$ for
+$0 \le i < 2j + 2$ and
+$[z^{2j+2}](\Theta_s - T_j(x,s)) = (-1)^j \prod_{\ell=0}^j (s + \ell)^2$. Taking
+$j = K$ and $s = 1$ gives $[z^{2K+2}](\Theta_1 - T_K(x,1)) = (-1)^K((K+1)!)^2$,
+so $z\Phi_0(z) - J_K(x;z)$ vanishes through $z^{2K+2}$ and has coefficient
+$-(-1)^K((K+1)!)^2 = (-1)^{K+1}((K+1)!)^2$ at $z^{2K+3}$.
+
+(3) The $(m+1) \times (m+1)$ matrix $U = ([Y^a] Q_i(x;Y))_{0 \le i,a \le m}$ is
+lower unitriangular ($\det U = 1$), and by part~(1),
+$(U H_m(x) U^{\mathsf{T}})_{i,k} = \mathcal{L}_x(Q_i Q_k) = \delta_{i,k}(-1)^i(i!)^2$.
+Taking determinants yields
+\[
+  \det H_m(x)
+  = \prod_{i=0}^m (-1)^i (i!)^2
+  = (-1)^{m(m+1)/2} \prod_{k=0}^{m-1} \bigl((k+1)!\bigr)^2,
+\]
+giving $\det H_m(x) = 1, -1, -4, 144, 82944, -1194393600$ for
+$m = 0, 1, 2, 3, 4, 5$.
+\end{proof}
+
+\section{Special values, Kummer and Sylvester--Stern congruences, and the von Mangoldt GCD law}\label{sec:arith}
+
+\subsection{Bernoulli polynomial representation and special values}\label{subsec:bern}
+
+\begin{proof}[Proof of Theorem~\ref{thm:arith}\textup{(1)}]
+First, $W_n(0) = E_n$ by~\eqref{eq:Wn}. Set
+\[
+  P_n(X)
+  = W_n(X) - \frac{4^{n+1}}{2(n+1)}
+      \left(B_{n+1}\left(\frac{X+3}{4}\right) - B_{n+1}\left(\frac{X+1}{4}\right)\right)
+  \in \Q[X].
+\]
+From Proposition~\ref{prop:basic}(3) and
+$B_{n+1}(1 + y) - B_{n+1}(y) = (n+1) y^n$ at $y = x/4$, telescoping at
+$(x+2)/4$ yields $P_n(x+1) + P_n(x-1) = 0$ for all $x \in \Q$. Hence
+$P_n(x+4) = P_n(x)$, so $P_n$ is constant and $P_n(1) + P_n(-1) = 0$ gives
+$P_n = 0$.
+
+Recall the duplication identity $B_n(1/2) = (2^{1-n} - 1) B_n$: setting
+$Q_n(X) = 2^n(B_n(X/2) + B_n((X+1)/2)) - 2 B_n(X)$, one has
+$Q_n(x+1) - Q_n(x) = 0$, so $Q_n$ is a constant $c_n$, which vanishes at
+$n = 0,1$ directly and for $n \ge 2$ by integrating from $0$ to $1$ via
+$B_{n+1}(1) = B_{n+1}(0)$; evaluating $Q_n(0) = 0$ yields
+$B_n(1/2) = (2^{1-n} - 1) B_n$.
+
+Setting $x = 1$ (with $n \ge 2$ replacing $n + 1$) and using $B_n(1) = B_n$
+gives $n W_{n-1}(1) = \frac{4^n}{2}(B_n - B_n(1/2)) = (4^n - 2^n) B_n$. Setting
+$x = -1$ gives
+$(n+1) W_n(-1) = \frac{4^{n+1}}{2}(B_{n+1}(1/2) - B_{n+1}) = 2^{n+1}(1 - 2^{n+1}) B_{n+1}$.
+Finally, subtracting $W_k(x+1) + W_k(x-1) = 2 x^k$ at $x = 4M + 3$ from its
+value at $x = 4M + 1$ yields
+$W_k(4M) - W_k(4(M+1)) = 2\sum_{j=4M}^{4M+3} \chi_4(j) j^k$, and summing over
+$0 \le M < N$ telescopes to $W_k(0) - W_k(4N) = 2\sum_{j=0}^{4N-1}\chi_4(j) j^k$.
+\end{proof}
+
+\subsection{Parity, Kummer congruence, and Sylvester--Stern congruence}\label{subsec:kummer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:arith}\textup{(2)}]
+For parity, $E_0 = 1$ is odd, and if $E_{2j}$ is odd for $0 \le j \le m$, then
+$E_{2(m+1)} = -\sum_{j=0}^m \binom{2(m+1)}{2j} E_{2j} \equiv 2^{2m+1} - 1 \equiv 1 \pmod 2$.
+
+Let $p$ be an odd prime and $m \ge 1$. Taking the alternating sum over
+$0 \le r \le p - 1$ of $W_{2m}(2r+2) + W_{2m}(2r) = 2(2r+1)^{2m}$ gives
+$W_{2m}(0) - (-1)^p W_{2m}(2p) = 2\sum_{r=0}^{p-1}(-1)^r(2r+1)^{2m}$. Since $p$
+is odd and $W_{2m}(2p) \equiv E_{2m} \pmod p$, cancelling $2$ yields
+\begin{equation}\label{eq:Emodp}
+  E_{2m} \equiv \sum_{r=0}^{p-1} (-1)^r (2r + 1)^{2m} \pmod p
+  \qquad (m \ge 1).
+\end{equation}
+If $m_1, m_2 \ge 1$ and $2m_1 \equiv 2m_2 \pmod{p-1}$, then
+$a^{2m_1} \equiv a^{2m_2} \pmod p$ for every $a \in \Z$ (by Fermat's little
+theorem when $p \nmid a$, and $0^{2m_1} = 0 = 0^{2m_2}$ when $p \mid a$), so
+\eqref{eq:Emodp} gives $E_{2m_1} \equiv E_{2m_2} \pmod p$. Specializing
+\eqref{eq:Emodp} to $2m = p - 1$ with $p = 2k + 1$ ($k \ge 1$) isolates the
+single zero term $r = k$:
+\[
+  E_{p-1}
+  \equiv \sum_{\substack{0 \le r \le 2k \\ r \neq k}} (-1)^r
+  = 1 - (-1)^{(p-1)/2}
+  = \begin{cases}
+      0, & p \equiv 1 \pmod 4, \\
+      2, & p \equiv 3 \pmod 4,
+    \end{cases}
+\]
+modulo~$p$.
+\end{proof}
+
+\subsection{Luschny's odd-prime von Mangoldt GCD law}\label{subsec:gcd}
+
+\begin{lemma}[Nonvanishing even-index binomial coefficients modulo an odd prime]\label{lem:lucas}
+Let $q$ be an odd prime. Then $\binom{q^b u}{q^b s} \equiv \binom{u}{s} \pmod q$
+for all $b, u, s \ge 0$. Moreover, for every integer $u \ge 2$ with $q \nmid u$,
+there exists $m \ge 1$ with $2m \le u$, $2m \equiv 2 \pmod{q-1}$, and
+$q \nmid \binom{u}{2m}$.
+\end{lemma}
+
+\begin{proof}
+The first claim follows by induction on $b$ from Lucas's congruence
+$\binom{N}{K} \equiv \binom{N \bmod q}{K \bmod q}\binom{\lfloor N/q \rfloor}{\lfloor K/q \rfloor} \pmod q$.
+For the second, put $r = u \bmod q \in \{1, \dots, q - 1\}$. If $r \ge 2$, take
+$m = 1$: then $\binom{u}{2} \equiv \binom{r}{2} \pmod q$ with
+$2\binom{r}{2} = r(r-1) \not\equiv 0 \pmod q$. If $r = 1$, write $u = q w + 1$
+with $w \ge 1$ and factor $w = q^t v$ with $t \ge 0$, $v \ge 1$, and
+$q \nmid v$. Since $q^{t+1}$ is odd, $q^{t+1} + 1 = 2m$ for some $m \ge 1$
+satisfying $2m \le q^{t+1} v + 1 = u$ and
+$2m \equiv 1^{t+1} + 1 = 2 \pmod{q-1}$, while Lucas's theorem gives
+$\binom{u}{q^{t+1}+1} \equiv \binom{1}{1}\binom{q^t v}{q^t} \equiv v \not\equiv 0 \pmod q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:arith}\textup{(3)}]
+Fix $n \ge 2$, so
+$g(n) = \gcd_{1 \le k \le \lfloor n/2 \rfloor} \binom{n}{2k}|E_{2k}| \ge 1$
+(since $\binom{n}{2}|E_2| = n(n-1)/2 \ge 1$).
+
+First, $2 \nmid g(n)$: write $n = 2^a w$ with $a \ge 0$ and $w$ odd. If
+$w = 1$, then $a \ge 1$ and $\binom{n}{n}|E_n| = |E_{2^a}|$ is odd; if
+$w = 2v + 1 \ge 3$, setting $2k = 2^a(2v)$ ($2 \le 2k < n$) gives
+$\binom{2^a(2v+1)}{2^a(2v)} \equiv \binom{2v+1}{2v} = 2v + 1 \equiv 1 \pmod 2$
+with $|E_{2k}|$ odd.
+
+Second, let $q$ be an odd prime such that $n$ is not a positive power of $q$,
+and write $n = q^b u$ with $b \ge 0$, $q \nmid u$, and hence $u \ge 2$. Choose
+$m \ge 1$ by Lemma~\ref{lem:lucas} and set $k = q^b m$, so $2 \le 2k \le n$,
+$\binom{n}{2k} \equiv \binom{u}{2m} \not\equiv 0 \pmod q$, and
+$2k = q^b(2m) \equiv 2 \pmod{q-1}$, whence
+$E_{2k} \equiv E_2 = -1 \not\equiv 0 \pmod q$ by Theorem~\ref{thm:arith}(2).
+Thus $q \nmid g(n)$.
+
+Consequently $g(n) = 1$ whenever $n$ is not an odd prime power. Now let
+$n = p^a$ with $p$ an odd prime and $a \ge 1$. For any
+$1 \le k \le (p^a - 1)/2$, factoring $2k = p^c s$ with $p \nmid s$ gives
+$c \le a - 1$, so $2k\binom{p^a}{2k} = p^a\binom{p^a - 1}{2k - 1}$ implies
+$p^{a-c} \mid \binom{p^a}{2k}$ and hence $p \mid g(p^a)$. Conversely, at
+$k = p^{a-1}$ ($2 \le 2k = 2 p^{a-1} < p^a$), we have
+$2k \equiv 2 \pmod{p-1}$, so $E_{2k} \equiv E_2 = -1 \not\equiv 0 \pmod p$,
+while $2\binom{p^a}{2 p^{a-1}} = p\binom{p^a - 1}{2 p^{a-1} - 1}$ and Lucas's
+theorem gives by induction on $d \ge 0$ that
+$\binom{p^{d+1}-1}{2 p^d - 1} \equiv \binom{p-1}{1} = p - 1 \not\equiv 0 \pmod p$;
+hence $p^2 \nmid g(p^a)$. Since neither $2$, nor $p^2$, nor any odd prime
+$q \neq p$ divides $g(p^a)$, we conclude $g(p^a) = p$.
+\end{proof}
+
+\section{Formal verification in Lean 4}\label{sec:lean}
+
+All definitions, auxiliary lemmas, and theorems in
+Sections~\ref{sec:intro}--\ref{sec:arith} are formally verified in Lean~4
+against Mathlib in \texttt{OeisA153641.lean} (within the namespace
+\texttt{OeisA153641}), with no unproven assumptions and relying exclusively on
+the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}. Tables~\ref{tab:defs} and~\ref{tab:thms} list the twenty
+tactic-free exported definitions and the twenty exported theorems of
+\texttt{OeisA153641.lean} with their exact line numbers.
+
+\begin{table}[htbp]
+\centering
+\caption{Exported definitions in \texttt{OeisA153641.lean}.}\label{tab:defs}
+\small
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Lean~4 definition & Line & Lean~4 definition & Line \\
+\midrule
+\leandecl{eulerSecant}              & 66  & \leandecl{swissKnifeOgf}            & 124 \\
+\leandecl{swissKnifeIntPoly}        & 75  & \leandecl{balaAnalyticTerm}         & 129 \\
+\leandecl{swissKnifeTriangle}       & 81  & \leandecl{balaResummation}          & 135 \\
+\leandecl{swissKnifePoly}           & 85  & \leandecl{swissKnifeOrthPoly}       & 140 \\
+\leandecl{balaWeight}               & 90  & \leandecl{jfracTail}                & 148 \\
+\leandecl{balaRatWeight}            & 95  & \leandecl{swissKnifeJFrac}          & 156 \\
+\leandecl{chenWeight}               & 102 & \leandecl{swissKnifeHankel}         & 161 \\
+\leandecl{balaLinearRecip}          & 107 & \leandecl{dirichletChi4}            & 165 \\
+\leandecl{balaInnerOgf}             & 113 & \leandecl{oddVonMangoldtExp}        & 170 \\
+\leandecl{balaOgfTerm}              & 119 & \leandecl{decapitatedSwissKnifeGcd} & 177 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems in \texttt{OeisA153641.lean}.}\label{tab:thms}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Lean~4 theorem & Line & Paper result \\
+\midrule
+\leandecl{swissKnifeIntPoly\_basic\_and\_egf}             & 415  & Prop.~\ref{prop:basic} \\
+\leandecl{balaWeight\_eq\_rat\_and\_recurrence}           & 733  & Thm.~\ref{thm:bala}(1), Prop.~\ref{prop:dn} \\
+\leandecl{balaWeight\_sech\_identity}                     & 757  & Thm.~\ref{thm:bala}(1), Prop.~\ref{prop:dn} \\
+\leandecl{swissKnife\_bala\_double\_sum}                  & 1124 & Thm.~\ref{thm:bala}(3), eq.~\eqref{eq:baladbl} \\
+\leandecl{swissKnife\_stirling\_and\_chen\_luschny}       & 1146 & Thm.~\ref{thm:bala}(3) \\
+\leandecl{balaInnerOgf\_pochhammer\_and\_valuation}       & 1352 & Thm.~\ref{thm:bala}(2) \\
+\leandecl{swissKnife\_bala\_formal\_ogf}                  & 1432 & Thm.~\ref{thm:bala}(2), eq.~\eqref{eq:balaogf} \\
+\leandecl{balaAnalytic\_summable}                         & 1694 & Thm.~\ref{thm:borel}(1), Thm.~\ref{thm:pf} \\
+\leandecl{balaResummation\_partial\_fractions}            & 2032 & Thm.~\ref{thm:borel}(2), Thm.~\ref{thm:pf} \\
+\leandecl{balaResummation\_half\_pole\_cancellation}      & 2134 & Thm.~\ref{thm:borel}(3), Thm.~\ref{thm:poles} \\
+\leandecl{balaResummation\_laplace\_borel}                & 2489 & Thm.~\ref{thm:borel}(4), Thm.~\ref{thm:stokes} \\
+\leandecl{balaResummation\_stokes\_jump}                  & 3122 & Thm.~\ref{thm:borel}(5), Thm.~\ref{thm:stokes} \\
+\leandecl{eulerSecant\_dirichlet\_beta\_and\_ogf\_divergence} & 4060 & Thm.~\ref{thm:borel}(6), Thm.~\ref{thm:poincare} \\
+\leandecl{balaResummation\_poincare\_asymptotic}          & 4406 & Thm.~\ref{thm:borel}(6), Thm.~\ref{thm:poincare} \\
+\leandecl{swissKnifeOrthPoly\_orthogonality}              & 5373 & Thm.~\ref{thm:jfrac}(1) \\
+\leandecl{swissKnife\_bala\_jfraction}                    & 5432 & Thm.~\ref{thm:jfrac}(2) \\
+\leandecl{swissKnifeHankel\_det}                          & 5734 & Thm.~\ref{thm:jfrac}(3) \\
+\leandecl{swissKnife\_bernoulli\_and\_special\_values}    & 6033 & Thm.~\ref{thm:arith}(1) \\
+\leandecl{eulerSecant\_odd\_and\_kummer\_congruence}      & 6342 & Thm.~\ref{thm:arith}(2) \\
+\leandecl{decapitatedSwissKnifeGcd\_eq\_oddVonMangoldt}   & 6526 & Thm.~\ref{thm:arith}(3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{bagula2006}
+R.~L. Bagula, \emph{Entry A122045 in The On-Line Encyclopedia of Integer
+Sequences: Euler (or secant) numbers $E(n)$}, 2006; formula by Tani Akinari,
+January~19, 2026, \url{https://oeis.org/A122045}.
+
+\bibitem{boyadzhiev2018}
+K.~N. Boyadzhiev, \emph{Notes on the Binomial Transform: Theory and Table with
+Appendix on Stirling Transform}, World Scientific, Hackensack, NJ, 2018,
+\url{https://doi.org/10.1142/10848}.
+
+\bibitem{carlitz1959}
+L.~Carlitz, \emph{Bernoulli and Euler numbers and orthogonal polynomials}, Duke
+Math. J. \textbf{26} (1959), no.~1, 1--15,
+\url{https://doi.org/10.1215/S0012-7094-59-02601-8}.
+
+\bibitem{ceylan2025}
+A.~Y. Ceylan and Y.~Simsek, \emph{Formulae for generalization of Touchard
+polynomials with their generating functions}, Symmetry \textbf{17} (2025),
+no.~7, Art.~1126, \url{https://doi.org/10.3390/sym17071126}.
+
+\bibitem{chen2001}
+K.-W. Chen, \emph{Algorithms for Bernoulli numbers and Euler numbers}, J.
+Integer Seq. \textbf{4} (2001), Art.~01.1.6,
+\url{https://cs.uwaterloo.ca/journals/JIS/VOL4/CHEN/AlgBE2.html}.
+
+\bibitem{choi2015}
+S.~Choi and H.~Park, \emph{A new graph invariant arises in toric topology}, J.
+Math. Soc. Japan \textbf{67} (2015), no.~2, 699--720,
+\url{https://doi.org/10.2969/jmsj/06720699}.
+
+\bibitem{cohen2007}
+H.~Cohen, \emph{Number Theory. Volume II: Analytic and Modern Tools}, Graduate
+Texts in Mathematics, vol.~240, Springer, New York, 2007,
+\url{https://doi.org/10.1007/978-0-387-49894-2}.
+
+\bibitem{flajolet1980}
+P.~Flajolet, \emph{Combinatorial aspects of continued fractions}, Discrete
+Math. \textbf{32} (1980), no.~2, 125--161,
+\url{https://doi.org/10.1016/0012-365X(80)90050-3}.
+
+\bibitem{gould1972}
+H.~W. Gould, \emph{Explicit formulas for Bernoulli numbers}, Amer. Math.
+Monthly \textbf{79} (1972), no.~1, 44--51,
+\url{https://doi.org/10.1080/00029890.1972.11992980}.
+
+\bibitem{guillera2008}
+J.~Guillera and J.~Sondow, \emph{Double integrals and infinite products for
+some classical constants via analytic continuations of Lerch's transcendent},
+Ramanujan J. \textbf{16} (2008), no.~3, 247--270,
+\url{https://doi.org/10.1007/s11139-007-9102-0}.
+
+\bibitem{guo2014}
+B.-N. Guo and F.~Qi, \emph{Explicit formulae for computing Euler polynomials in
+terms of Stirling numbers of the second kind}, J. Comput. Appl. Math.
+\textbf{272} (2014), 251--257, \url{https://doi.org/10.1016/j.cam.2014.05.018}.
+
+\bibitem{hasse1930}
+H.~Hasse, \emph{Ein Summierungsverfahren f\"{u}r die Riemannsche
+$\zeta$-Reihe}, Math. Z. \textbf{32} (1930), no.~1, 458--464,
+\url{https://doi.org/10.1007/BF01194645}.
+
+\bibitem{higgins1970}
+J.~Higgins, \emph{Double series for the Bernoulli and Euler numbers}, J. London
+Math. Soc. (2) \textbf{2} (1970), no.~4, 722--726,
+\url{https://doi.org/10.1112/jlms/2.Part_4.722}.
+
+\bibitem{hodges2007}
+A.~Hodges and C.~V. Sukumar, \emph{Bernoulli, Euler, permutations and quantum
+algebras}, Proc. R. Soc. A \textbf{463} (2007), no.~2086, 2401--2414,
+\url{https://doi.org/10.1098/rspa.2007.0001}.
+
+\bibitem{kummer1851}
+E.~E. Kummer, \emph{\"{U}ber eine allgemeine Eigenschaft der rationalen
+Entwickelungscoefficienten einer bestimmten Gattung analytischer Functionen},
+J. Reine Angew. Math. \textbf{41} (1851), 368--372,
+\url{https://doi.org/10.1515/crll.1851.41.368}.
+
+\bibitem{luschny2008}
+P.~Luschny, \emph{Entry A153641 in The On-Line Encyclopedia of Integer
+Sequences: Nonzero coefficients of the Swiss-Knife polynomials for the
+computation of Euler, tangent, and Bernoulli numbers (triangle read by rows)},
+December~29, 2008; conjecture by Peter Bala, October~3, 2016,
+\url{https://oeis.org/A153641}.
+
+\bibitem{luschny2009}
+P.~Luschny, \emph{Entry A155457 in The On-Line Encyclopedia of Integer
+Sequences}, 2009, \url{https://oeis.org/A155457}.
+
+\bibitem{rogers1907}
+L.~J. Rogers, \emph{On the representation of certain asymptotic series as
+convergent continued fractions}, Proc. London Math. Soc. (2) \textbf{4} (1907),
+no.~1, 72--89, \url{https://doi.org/10.1112/plms/s2-4.1.72}.
+
+\bibitem{stieltjes1889}
+T.-J. Stieltjes, \emph{Sur la r\'{e}duction en fraction continue d'une
+s\'{e}rie proc\'{e}dant suivant les puissances descendantes d'une variable},
+Ann. Fac. Sci. Toulouse \textbf{3} (1889), H1--H17,
+\url{https://doi.org/10.5802/afst.34}.
+
+\bibitem{wei2015}
+C.-F. Wei and F.~Qi, \emph{Several closed expressions for the Euler numbers},
+J. Inequal. Appl. \textbf{2015} (2015), Art.~219,
+\url{https://doi.org/10.1186/s13660-015-0738-9}.
+
+\bibitem{worpitzky1883}
+J.~Worpitzky, \emph{Studien \"{u}ber die Bernoullischen und Eulerschen Zahlen},
+J. Reine Angew. Math. \textbf{94} (1883), 203--232,
+\url{https://doi.org/10.1515/crll.1883.94.203}.
+
+\end{thebibliography}
+
+\end{document}

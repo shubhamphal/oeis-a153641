@@ -1,0 +1,32 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA153641.swissKnifeIntPoly_basic_and_egf",
+    "OeisA153641.balaWeight_eq_rat_and_recurrence",
+    "OeisA153641.balaWeight_sech_identity",
+    "OeisA153641.swissKnife_bala_double_sum",
+    "OeisA153641.swissKnife_stirling_and_chen_luschny",
+    "OeisA153641.balaInnerOgf_pochhammer_and_valuation",
+    "OeisA153641.swissKnife_bala_formal_ogf",
+    "OeisA153641.balaAnalytic_summable",
+    "OeisA153641.balaResummation_partial_fractions",
+    "OeisA153641.balaResummation_half_pole_cancellation",
+    "OeisA153641.balaResummation_laplace_borel",
+    "OeisA153641.balaResummation_stokes_jump",
+    "OeisA153641.eulerSecant_dirichlet_beta_and_ogf_divergence",
+    "OeisA153641.balaResummation_poincare_asymptotic",
+    "OeisA153641.swissKnifeOrthPoly_orthogonality",
+    "OeisA153641.swissKnife_bala_jfraction",
+    "OeisA153641.swissKnifeHankel_det",
+    "OeisA153641.swissKnife_bernoulli_and_special_values",
+    "OeisA153641.eulerSecant_odd_and_kummer_congruence",
+    "OeisA153641.decapitatedSwissKnifeGcd_eq_oddVonMangoldt"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
